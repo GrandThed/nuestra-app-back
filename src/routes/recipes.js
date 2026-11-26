@@ -147,6 +147,31 @@ router.delete('/preferences/:id', async (req, res) => {
   }
 });
 
+// ==================== INGREDIENTS IN SEASON ====================
+
+/**
+ * GET /api/recipes/ingredients/season?householdId&month
+ * Vegetables, fruits and herbs in season in Argentina for a month (default:
+ * this month). Year-round produce is left out: the point is what's special now.
+ */
+router.get('/ingredients/season', async (req, res) => {
+  try {
+    const householdId = householdFrom(req, res);
+    if (!householdId) return;
+    const month = parseInt(req.query.month) || new Date().getUTCMonth() + 1;
+    if (month < 1 || month > 12) return error(res, 'month must be 1-12');
+    const { list } = await loadIngredients();
+    const ingredients = list
+      .filter(i => ['verdura', 'fruta', 'hierba'].includes(i.category))
+      .filter(i => (i.seasonMonthsSouth || []).includes(month))
+      .map(i => ({ id: i.id, name: i.name, category: i.category }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    return success(res, { month, ingredients });
+  } catch (err) {
+    return serverError(res, err);
+  }
+});
+
 // ==================== SEARCH ====================
 
 /**

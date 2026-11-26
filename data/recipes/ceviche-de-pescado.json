@@ -1,0 +1,34 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "slug": "ceviche-de-pescado",
+  "title": "Ceviche de pescado",
+  "summary": "Pescado blanco fresquísimo marinado en limón con cebolla morada, ají y cilantro.",
+  "country": "PE",
+  "cuisine": "peruana",
+  "mealTypes": ["entrada", "almuerzo"],
+  "servings": 4,
+  "prepMinutes": 25,
+  "cookMinutes": 0,
+  "difficulty": 2,
+  "costLevel": 3,
+  "dietTags": ["sin_tacc", "sin_lactosa", "sin_huevo"],
+  "ingredients": [
+    { "ingredient": "pescado_blanco", "quantity": 500, "unit": "g", "preparation": "muy fresco, en cubos de 2 cm" },
+    { "ingredient": "limon", "quantity": 8, "unit": "unidad", "preparation": "exprimidos" },
+    { "ingredient": "cebolla_morada", "quantity": 1, "unit": "unidad", "preparation": "en pluma fina" },
+    { "ingredient": "aji_picante", "quantity": 1, "unit": "unidad", "preparation": "sin semillas, picado" },
+    { "ingredient": "cilantro", "quantity": 2, "unit": "cda", "preparation": "picado" },
+    { "ingredient": "sal", "quantity": null, "unit": "a_gusto" },
+    { "ingredient": "batata", "quantity": 1, "unit": "unidad", "preparation": "hervida, en rodajas", "optional": true },
+    { "ingredient": "choclo", "quantity": 1, "unit": "unidad", "preparation": "hervido", "optional": true }
+  ],
+  "steps": [
+    "Lavar la cebolla en pluma con agua fría y escurrir.",
+    "Salar el pescado en un bol frío y sumar el ají.",
+    { "text": "Cubrir con el jugo de limón recién exprimido y mezclar con cuidado.", "timerMinutes": 5 },
+    "Agregar la cebolla y el cilantro, probar de sal y servir enseguida con batata y choclo."
+  ],
+  "tips": ["Usá solo pescado muy fresco y mantené todo frío: el limón no reemplaza la cocción en cuanto a seguridad."],
+  "license": "own",
+  "status": "draft"
+}

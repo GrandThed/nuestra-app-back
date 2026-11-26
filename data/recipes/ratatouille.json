@@ -1,0 +1,37 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "slug": "ratatouille",
+  "title": "Ratatouille",
+  "summary": "Guiso provenzal de berenjena, zucchini, morrones y tomate con aceite de oliva y tomillo.",
+  "country": "FR",
+  "region": "Provenza",
+  "cuisine": "francesa",
+  "mealTypes": ["almuerzo", "cena", "acompanamiento"],
+  "servings": 4,
+  "prepMinutes": 20,
+  "cookMinutes": 45,
+  "difficulty": 1,
+  "costLevel": 1,
+  "dietTags": ["vegana", "vegetariana", "sin_tacc", "sin_lactosa", "sin_huevo"],
+  "ingredients": [
+    { "ingredient": "berenjena", "quantity": 1, "unit": "unidad", "preparation": "en cubos" },
+    { "ingredient": "zucchini", "quantity": 2, "unit": "unidad", "preparation": "en cubos" },
+    { "ingredient": "morron_rojo", "quantity": 1, "unit": "unidad", "preparation": "en cubos" },
+    { "ingredient": "morron_amarillo", "quantity": 1, "unit": "unidad", "preparation": "en cubos", "optional": true },
+    { "ingredient": "cebolla", "quantity": 1, "unit": "unidad", "preparation": "picada" },
+    { "ingredient": "ajo", "quantity": 3, "unit": "diente", "preparation": "picados" },
+    { "ingredient": "tomate", "quantity": 4, "unit": "unidad", "preparation": "picados" },
+    { "ingredient": "aceite_de_oliva", "quantity": 4, "unit": "cda" },
+    { "ingredient": "tomillo", "quantity": 1, "unit": "cdita" },
+    { "ingredient": "sal", "quantity": null, "unit": "a_gusto" },
+    { "ingredient": "albahaca", "quantity": 5, "unit": "g", "optional": true }
+  ],
+  "steps": [
+    "Dorar la berenjena en parte del aceite y reservar. Repetir con el zucchini.",
+    "En la misma olla, rehogar la cebolla, los morrones y el ajo con el resto del aceite.",
+    { "text": "Agregar el tomate, el tomillo y sal, volver a sumar la berenjena y el zucchini y cocinar a fuego bajo.", "timerMinutes": 30 },
+    "Terminar con albahaca. Es todavía más rico al día siguiente."
+  ],
+  "license": "own",
+  "status": "draft"
+}

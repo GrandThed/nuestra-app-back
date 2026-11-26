@@ -1,0 +1,33 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "slug": "milanesas-de-carne",
+  "title": "Milanesas de carne",
+  "summary": "Bifes finos rebozados en huevo con ajo y perejil y pan rallado, fritos o al horno.",
+  "country": "AR",
+  "cuisine": "argentina",
+  "mealTypes": ["almuerzo", "cena"],
+  "servings": 4,
+  "prepMinutes": 25,
+  "cookMinutes": 20,
+  "difficulty": 1,
+  "costLevel": 2,
+  "dietTags": [],
+  "ingredients": [
+    { "ingredient": "nalga", "quantity": 600, "unit": "g", "preparation": "en bifes finos" },
+    { "ingredient": "huevo", "quantity": 2, "unit": "unidad" },
+    { "ingredient": "ajo", "quantity": 1, "unit": "diente", "preparation": "picado" },
+    { "ingredient": "perejil", "quantity": 2, "unit": "cda", "preparation": "picado" },
+    { "ingredient": "pan_rallado", "quantity": 200, "unit": "g" },
+    { "ingredient": "sal", "quantity": null, "unit": "a_gusto" },
+    { "ingredient": "aceite", "quantity": null, "unit": "a_gusto", "preparation": "para freír o rociar" }
+  ],
+  "steps": [
+    "Batir los huevos con el ajo, el perejil y sal.",
+    "Pasar cada bife por el huevo y después por el pan rallado, apretando para que se pegue.",
+    { "text": "Freír en aceite caliente hasta dorar de ambos lados, o hornear rociadas con aceite a 200 °C dándolas vuelta a la mitad.", "timerMinutes": 20 },
+    "Escurrir sobre papel absorbente y servir con limón."
+  ],
+  "tips": ["Si las dejás 30 minutos en la heladera antes de cocinarlas, el rebozado no se desprende."],
+  "license": "own",
+  "status": "draft"
+}

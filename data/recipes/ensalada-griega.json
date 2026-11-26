@@ -1,0 +1,33 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "slug": "ensalada-griega",
+  "title": "Ensalada griega",
+  "summary": "Tomate, pepino, cebolla morada, morrón, aceitunas negras y queso feta con orégano.",
+  "country": "GR",
+  "cuisine": "griega",
+  "mealTypes": ["almuerzo", "cena", "entrada", "acompanamiento"],
+  "servings": 4,
+  "prepMinutes": 15,
+  "cookMinutes": 0,
+  "difficulty": 1,
+  "costLevel": 2,
+  "dietTags": ["vegetariana", "sin_tacc", "sin_huevo"],
+  "ingredients": [
+    { "ingredient": "tomate", "quantity": 4, "unit": "unidad", "preparation": "en gajos" },
+    { "ingredient": "pepino", "quantity": 1, "unit": "unidad", "preparation": "en medias lunas" },
+    { "ingredient": "cebolla_morada", "quantity": 1, "unit": "unidad", "preparation": "en aros finos" },
+    { "ingredient": "morron_verde", "quantity": 1, "unit": "unidad", "preparation": "en tiras" },
+    { "ingredient": "aceitunas_negras", "quantity": 16, "unit": "unidad" },
+    { "ingredient": "queso_feta", "quantity": 200, "unit": "g", "preparation": "en un bloque o en cubos" },
+    { "ingredient": "oregano", "quantity": 1, "unit": "cdita" },
+    { "ingredient": "aceite_de_oliva", "quantity": 4, "unit": "cda" },
+    { "ingredient": "sal", "quantity": null, "unit": "a_gusto" }
+  ],
+  "steps": [
+    "Mezclar el tomate, el pepino, la cebolla y el morrón en una fuente.",
+    "Agregar las aceitunas y el feta encima.",
+    "Condimentar con orégano, sal y aceite de oliva justo antes de servir."
+  ],
+  "license": "own",
+  "status": "draft"
+}

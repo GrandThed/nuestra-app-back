@@ -1,9 +1,11 @@
+const crypto = require('crypto');
 const express = require('express');
 const router = express.Router();
 const prisma = require('../lib/prisma');
 const { success, created, error, forbidden, notFound, serverError, noContent } = require('../lib/response');
 const { authenticate } = require('../middleware/auth');
 const { logActivity } = require('../services/activityLogger');
+const { predictFixedExpenses, lookbackRange } = require('../services/expensePredictions');
 
 // All routes require authentication
 router.use(authenticate);
@@ -31,7 +33,9 @@ const serializeExpense = (exp) => ({
   category: exp.category ?? null,
   paidBy: exp.paidBy ?? null,
   recurringExpenseId: exp.recurringExpenseId ?? null,
-  linkedWishlistItemId: exp.linkedWishlistItemId ?? null,
+  installmentGroupId: exp.installmentGroupId ?? null,
+  installmentNumber: exp.installmentNumber ?? null,
+  installmentCount: exp.installmentCount ?? null,
   splits: (exp.splits || []).map(s => ({
     id: s.id,
     userId: s.userId,
@@ -1440,13 +1444,63 @@ router.get('/', async (req, res) => {
 });
 
 /**
+ * Split `total` into `count` amounts in cents that add up exactly: every part
+ * gets total/count rounded down, and the last part takes the leftover cents.
+ */
+const splitIntoParts = (total, count) => {
+  const totalCents = Math.round(parseFloat(total) * 100);
+  const baseCents = Math.floor(totalCents / count);
+  const parts = Array(count).fill(baseCents);
+  parts[count - 1] = totalCents - baseCents * (count - 1);
+  return parts.map(c => c / 100);
+};
+
+/**
+ * Same calendar day `months` later, clamped to the last day of that month
+ * (Jan 31 + 1 month = Feb 28/29, not Mar 3).
+ */
+const addMonths = (date, months) => {
+  const d = new Date(date);
+  const day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, lastDay));
+  return d;
+};
+
+const MAX_INSTALLMENTS = 60;
+
+const expenseInclude = {
+  category: {
+    select: { id: true, name: true, icon: true }
+  },
+  paidBy: {
+    select: { id: true, name: true, avatarUrl: true }
+  },
+  splits: {
+    include: {
+      user: {
+        select: { id: true, name: true }
+      }
+    }
+  }
+};
+
+/**
  * POST /api/expenses
- * Create an expense with automatic or custom splits
- * Optionally link to a wishlist item (archives it and creates purchase history)
+ * Create an expense with automatic or custom splits.
+ *
+ * Installments (cuotas): pass `installments` (2-60) and `amount` as the TOTAL
+ * price. Creates one expense per month starting at `date`, each with
+ * total/installments (cents-exact, the last one absorbs rounding), described
+ * as "<description> (cuota i/N)" and sharing an installmentGroupId.
+ * Custom splits are spread over the installments the same cents-exact way.
+ * Response: { expense: <first installment>, expenses: [all] }.
  */
 router.post('/', async (req, res) => {
   try {
-    const { householdId, description, amount, currency, date, categoryId, receiptUrl, paidById, customSplits, linkedWishlistItemId } = req.body;
+    const { householdId, description, amount, currency, date, categoryId, receiptUrl, paidById, customSplits, installments } = req.body;
 
     if (!householdId || !description || !amount || !date) {
       return error(res, 'householdId, description, amount, and date are required');
@@ -1454,6 +1508,13 @@ router.post('/', async (req, res) => {
 
     if (!isMember(req.user, householdId)) {
       return forbidden(res, 'You are not a member of this household');
+    }
+
+    const installmentCount = installments === undefined || installments === null
+      ? 1
+      : Number(installments);
+    if (!Number.isInteger(installmentCount) || installmentCount < 1 || installmentCount > MAX_INSTALLMENTS) {
+      return error(res, `installments must be a whole number between 1 and ${MAX_INSTALLMENTS}`);
     }
 
     // Verify category if provided
@@ -1477,9 +1538,8 @@ router.post('/', async (req, res) => {
       }
     }
 
-    // Use custom splits or calculate automatically
-    let splits;
-    let isCustom = false;
+    // Custom splits are given for the whole amount
+    let customShares = null;
 
     if (customSplits && Array.isArray(customSplits) && customSplits.length > 0) {
       // Validate custom splits
@@ -1501,28 +1561,53 @@ router.post('/', async (req, res) => {
         }
       }
 
-      splits = customSplits.map(s => ({
+      customShares = customSplits.map(s => ({
         userId: s.userId,
         amount: parseFloat(s.amount)
       }));
-      isCustom = true;
+    }
+    const isCustom = customShares !== null;
+
+    const isInstallment = installmentCount > 1;
+    const installmentAmounts = isInstallment
+      ? splitIntoParts(amount, installmentCount)
+      : [parseFloat(amount)];
+    const installmentGroupId = isInstallment ? crypto.randomUUID() : null;
+    const startDate = new Date(date);
+
+    // Each member's share of every installment
+    let splitsPerInstallment;
+    if (isCustom) {
+      const perUser = customShares.map(s =>
+        isInstallment ? splitIntoParts(s.amount, installmentCount) : [s.amount]
+      );
+      splitsPerInstallment = installmentAmounts.map((_, i) =>
+        customShares.map((s, u) => ({ userId: s.userId, amount: perUser[u][i] }))
+      );
     } else {
-      splits = await calculateSplits(householdId, amount);
+      splitsPerInstallment = [];
+      for (const installmentAmount of installmentAmounts) {
+        splitsPerInstallment.push(await calculateSplits(householdId, installmentAmount));
+      }
     }
 
-    // Build expense data
-    const expenseData = {
+    const expenseDataList = installmentAmounts.map((installmentAmount, i) => ({
       householdId,
-      description,
-      amount,
+      description: isInstallment
+        ? `${description} (cuota ${i + 1}/${installmentCount})`
+        : description,
+      amount: isInstallment ? installmentAmount : amount,
       currency: currency || 'ARS',
-      date: new Date(date),
+      date: isInstallment ? addMonths(startDate, i) : startDate,
       categoryId: categoryId || null,
-      receiptUrl: receiptUrl || null,
+      // The receipt belongs to the purchase, so keep it on the first one only
+      receiptUrl: i === 0 ? (receiptUrl || null) : null,
       paidById: effectivePaidById,
-      linkedWishlistItemId: linkedWishlistItemId || null,
+      installmentGroupId,
+      installmentNumber: isInstallment ? i + 1 : null,
+      installmentCount: isInstallment ? installmentCount : null,
       splits: {
-        create: splits.map(s => ({
+        create: splitsPerInstallment[i].map(s => ({
           userId: s.userId,
           amount: s.amount,
           customAmount: isCustom ? s.amount : null,
@@ -1530,92 +1615,12 @@ router.post('/', async (req, res) => {
           settled: false
         }))
       }
-    };
+    }));
 
-    // Create expense (and handle wishlist linking in a transaction if needed)
-    let expense;
-
-    if (linkedWishlistItemId) {
-      // Verify the wishlist item exists and belongs to this household
-      const wishlistItem = await prisma.wishlistItem.findUnique({
-        where: { id: linkedWishlistItemId },
-        include: {
-          category: {
-            select: { householdId: true }
-          }
-        }
-      });
-
-      if (!wishlistItem || wishlistItem.category.householdId !== householdId) {
-        return notFound(res, 'Wishlist item not found');
-      }
-
-      // Use a transaction to create expense, archive wishlist item, and create purchase history
-      const result = await prisma.$transaction(async (tx) => {
-        const newExpense = await tx.expense.create({
-          data: expenseData,
-          include: {
-            category: {
-              select: { id: true, name: true, icon: true }
-            },
-            paidBy: {
-              select: { id: true, name: true, avatarUrl: true }
-            },
-            splits: {
-              include: {
-                user: {
-                  select: { id: true, name: true }
-                }
-              }
-            }
-          }
-        });
-
-        // Archive the wishlist item
-        await tx.wishlistItem.update({
-          where: { id: linkedWishlistItemId },
-          data: {
-            checked: true,
-            archivedAt: new Date()
-          }
-        });
-
-        // Create purchase history entry
-        await tx.wishlistPurchaseHistory.create({
-          data: {
-            householdId,
-            name: wishlistItem.name,
-            price: amount,
-            purchasedById: effectivePaidById,
-            linkedExpenseId: newExpense.id,
-            originalItemId: linkedWishlistItemId
-          }
-        });
-
-        return newExpense;
-      });
-
-      expense = result;
-    } else {
-      expense = await prisma.expense.create({
-        data: expenseData,
-        include: {
-          category: {
-            select: { id: true, name: true, icon: true }
-          },
-          paidBy: {
-            select: { id: true, name: true, avatarUrl: true }
-          },
-          splits: {
-            include: {
-              user: {
-                select: { id: true, name: true }
-              }
-            }
-          }
-        }
-      });
-    }
+    const createdExpenses = await prisma.$transaction(
+      expenseDataList.map(data => prisma.expense.create({ data, include: expenseInclude }))
+    );
+    const expense = createdExpenses[0];
 
     logActivity({
       householdId,
@@ -1627,11 +1632,156 @@ router.post('/', async (req, res) => {
         title: description,
         amount,
         isCustomSplit: isCustom,
-        linkedWishlistItemId: linkedWishlistItemId || undefined
+        installments: isInstallment ? installmentCount : undefined
       }
     });
 
-    return created(res, { expense: serializeExpense(expense) });
+    return created(res, {
+      expense: serializeExpense(expense),
+      expenses: createdExpenses.map(serializeExpense)
+    });
+  } catch (err) {
+    return serverError(res, err);
+  }
+});
+
+// ==================== PREDICTIONS (fixed expenses) ====================
+
+/**
+ * GET /api/expenses/predictions?householdId&month&year
+ * Suggest the fixed expenses (services, rent, subscriptions) that repeat
+ * month to month and are not yet loaded for the given month (default: current).
+ */
+router.get('/predictions', async (req, res) => {
+  try {
+    const { householdId } = req.query;
+
+    if (!householdId) {
+      return error(res, 'householdId is required');
+    }
+
+    if (!isMember(req.user, householdId)) {
+      return forbidden(res, 'You are not a member of this household');
+    }
+
+    const now = new Date();
+    const month = parseInt(req.query.month) || now.getUTCMonth() + 1;
+    const year = parseInt(req.query.year) || now.getUTCFullYear();
+    if (month < 1 || month > 12) {
+      return error(res, 'month must be between 1 and 12');
+    }
+
+    const { start, end } = lookbackRange(year, month);
+    const expenses = await prisma.expense.findMany({
+      where: {
+        householdId,
+        date: { gte: start, lt: end }
+      },
+      select: {
+        description: true,
+        amount: true,
+        date: true,
+        categoryId: true,
+        paidById: true,
+        installmentGroupId: true,
+        recurringExpenseId: true,
+        category: { select: { id: true, name: true, icon: true } }
+      }
+    });
+
+    const predictions = predictFixedExpenses(expenses, year, month);
+
+    return success(res, {
+      period: { month, year },
+      predictions
+    });
+  } catch (err) {
+    return serverError(res, err);
+  }
+});
+
+/**
+ * POST /api/expenses/predictions/apply
+ * Create the accepted suggestions in one go.
+ * Body: { householdId, items: [{ description, amount, date, categoryId?, paidById? }] }
+ * Splits are calculated with the household's split mode, like a normal expense.
+ */
+router.post('/predictions/apply', async (req, res) => {
+  try {
+    const { householdId, items } = req.body;
+
+    if (!householdId || !Array.isArray(items) || items.length === 0) {
+      return error(res, 'householdId and a non-empty items array are required');
+    }
+    if (items.length > 50) {
+      return error(res, 'At most 50 items can be applied at once');
+    }
+
+    if (!isMember(req.user, householdId)) {
+      return forbidden(res, 'You are not a member of this household');
+    }
+
+    const [categories, members] = await Promise.all([
+      prisma.expenseCategory.findMany({ where: { householdId }, select: { id: true } }),
+      prisma.householdMember.findMany({ where: { householdId }, select: { userId: true } })
+    ]);
+    const categoryIds = new Set(categories.map(c => c.id));
+    const memberIds = new Set(members.map(m => m.userId));
+
+    for (const item of items) {
+      const amount = parseFloat(item.amount);
+      if (!item.description || !(amount > 0) || !item.date || isNaN(new Date(item.date))) {
+        return error(res, 'Every item needs a description, a positive amount and a valid date');
+      }
+      if (item.categoryId && !categoryIds.has(item.categoryId)) {
+        return notFound(res, 'Category not found');
+      }
+      if (item.paidById && !memberIds.has(item.paidById)) {
+        return error(res, 'The specified payer is not a member of this household');
+      }
+    }
+
+    const dataList = [];
+    for (const item of items) {
+      const splits = await calculateSplits(householdId, item.amount);
+      dataList.push({
+        householdId,
+        description: item.description,
+        amount: parseFloat(item.amount),
+        currency: item.currency || 'ARS',
+        date: new Date(item.date),
+        categoryId: item.categoryId || null,
+        paidById: item.paidById || req.user.id,
+        splits: {
+          create: splits.map(s => ({
+            userId: s.userId,
+            amount: s.amount,
+            settled: false
+          }))
+        }
+      });
+    }
+
+    const createdExpenses = await prisma.$transaction(
+      dataList.map(data => prisma.expense.create({ data, include: expenseInclude }))
+    );
+
+    for (const exp of createdExpenses) {
+      logActivity({
+        householdId,
+        userId: req.user.id,
+        action: 'created',
+        entityType: 'expense',
+        entityId: exp.id,
+        metadata: {
+          title: exp.description,
+          amount: parseFloat(exp.amount),
+          fromPrediction: true
+        }
+      });
+    }
+
+    return created(res, { expenses: createdExpenses.map(serializeExpense) });
   } catch (err) {
     return serverError(res, err);
   }

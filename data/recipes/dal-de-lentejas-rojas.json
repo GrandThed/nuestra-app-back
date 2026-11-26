@@ -1,0 +1,38 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "slug": "dal-de-lentejas-rojas",
+  "title": "Dal de lentejas rojas",
+  "summary": "Guiso indio de lentejas rojas con cebolla, ajo, jengibre, tomate y especias.",
+  "country": "IN",
+  "cuisine": "india",
+  "mealTypes": ["almuerzo", "cena"],
+  "servings": 4,
+  "prepMinutes": 15,
+  "cookMinutes": 30,
+  "difficulty": 1,
+  "costLevel": 1,
+  "dietTags": ["vegana", "vegetariana", "sin_tacc", "sin_lactosa", "sin_huevo"],
+  "ingredients": [
+    { "ingredient": "lentejas_rojas", "quantity": 250, "unit": "g", "preparation": "enjuagadas" },
+    { "ingredient": "cebolla", "quantity": 1, "unit": "unidad", "preparation": "picada" },
+    { "ingredient": "ajo", "quantity": 3, "unit": "diente", "preparation": "picados" },
+    { "ingredient": "jengibre", "quantity": 10, "unit": "g", "preparation": "rallado" },
+    { "ingredient": "tomate", "quantity": 2, "unit": "unidad", "preparation": "picados" },
+    { "ingredient": "curcuma", "quantity": 1, "unit": "cdita" },
+    { "ingredient": "comino", "quantity": 1, "unit": "cdita" },
+    { "ingredient": "garam_masala", "quantity": 1, "unit": "cdita", "optional": true },
+    { "ingredient": "agua", "quantity": 800, "unit": "ml" },
+    { "ingredient": "leche_de_coco", "quantity": 200, "unit": "ml", "optional": true },
+    { "ingredient": "aceite", "quantity": 2, "unit": "cda" },
+    { "ingredient": "sal", "quantity": null, "unit": "a_gusto" },
+    { "ingredient": "cilantro", "quantity": 1, "unit": "cda", "preparation": "picado, para servir", "optional": true }
+  ],
+  "steps": [
+    "Rehogar la cebolla en el aceite hasta que esté dorada. Sumar el ajo y el jengibre un minuto.",
+    "Agregar la cúrcuma, el comino y el tomate y cocinar hasta que el tomate se deshaga.",
+    { "text": "Sumar las lentejas y el agua y cocinar a fuego bajo, revolviendo, hasta que estén cremosas.", "timerMinutes": 20 },
+    "Agregar la leche de coco y el garam masala, salar y servir con cilantro y arroz."
+  ],
+  "license": "own",
+  "status": "draft"
+}

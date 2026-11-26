@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nuestra-app.benja.ar/schema/ingredient.schema.json",
+  "title": "Catálogo de ingredientes",
+  "description": "data/ingredients.json: every ingredient a recipe can use, with Argentine names first and other regional names as aliases.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "name", "category"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$" },
+      "name": { "description": "Name as used in Argentina.", "type": "string", "minLength": 2 },
+      "aliases": {
+        "description": "Other names (other countries, brands, plurals that differ).",
+        "type": "array",
+        "uniqueItems": true,
+        "items": { "type": "string", "minLength": 2 }
+      },
+      "category": {
+        "enum": ["verdura", "fruta", "hierba", "carne", "pescado", "huevo", "lacteo", "legumbre", "cereal", "almacen", "conserva", "especia", "condimento", "fruto_seco", "liquido"]
+      },
+      "seasonMonthsSouth": {
+        "description": "Months (1-12) in season in Argentina. Omit or empty = all year.",
+        "type": "array",
+        "uniqueItems": true,
+        "items": { "type": "integer", "minimum": 1, "maximum": 12 }
+      },
+      "allergens": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": { "enum": ["gluten", "huevo", "leche", "pescado", "crustaceos", "moluscos", "mani", "soja", "frutos_secos", "apio", "mostaza", "sesamo", "sulfitos"] }
+      },
+      "gramsPerUnit": {
+        "description": "Approximate weight of one unidad (or one diente for garlic).",
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "densityGPerMl": { "description": "Grams per ml, for liquids.", "type": "number", "exclusiveMinimum": 0 }
+    }
+  }
+}

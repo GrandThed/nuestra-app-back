@@ -1,0 +1,42 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "slug": "empanadas-de-carne",
+  "title": "Empanadas de carne al horno",
+  "summary": "Clásicas empanadas argentinas de carne picada, cebolla, huevo y aceitunas, al horno.",
+  "country": "AR",
+  "cuisine": "argentina",
+  "mealTypes": ["almuerzo", "cena", "entrada"],
+  "servings": 4,
+  "prepMinutes": 40,
+  "cookMinutes": 40,
+  "difficulty": 2,
+  "costLevel": 2,
+  "dietTags": [],
+  "ingredients": [
+    { "ingredient": "tapa_empanada", "quantity": 12, "unit": "unidad" },
+    { "ingredient": "carne_picada", "quantity": 500, "unit": "g" },
+    { "ingredient": "cebolla", "quantity": 2, "unit": "unidad", "preparation": "picada fina" },
+    { "ingredient": "morron_rojo", "quantity": 1, "unit": "unidad", "preparation": "picado fino" },
+    { "ingredient": "cebolla_de_verdeo", "quantity": 2, "unit": "unidad", "preparation": "picada" },
+    { "ingredient": "huevo", "quantity": 2, "unit": "unidad", "preparation": "duros, picados" },
+    { "ingredient": "aceitunas_verdes", "quantity": 12, "unit": "unidad", "preparation": "picadas", "optional": true },
+    { "ingredient": "pimenton_dulce", "quantity": 1, "unit": "cda" },
+    { "ingredient": "comino", "quantity": 1, "unit": "cdita" },
+    { "ingredient": "aji_molido", "quantity": 1, "unit": "cdita", "optional": true },
+    { "ingredient": "aceite", "quantity": 2, "unit": "cda" },
+    { "ingredient": "sal", "quantity": null, "unit": "a_gusto" },
+    { "ingredient": "huevo", "quantity": 1, "unit": "unidad", "preparation": "batido, para pintar", "optional": true }
+  ],
+  "steps": [
+    { "text": "Rehogar la cebolla y el morrón en el aceite a fuego medio hasta que estén tiernos.", "timerMinutes": 10 },
+    "Subir el fuego, agregar la carne picada y cocinarla desgranándola hasta que pierda el color rosado.",
+    "Condimentar con sal, pimentón, comino y ají molido. Apagar el fuego y sumar la cebolla de verdeo.",
+    "Dejar enfriar el relleno por completo (mejor en la heladera): así las empanadas no se rompen.",
+    "Poner una cucharada de relleno en cada tapa, con huevo duro y aceituna. Cerrar con repulgue.",
+    "Pintar con huevo batido y hornear en horno precalentado a 200 °C hasta que estén doradas.",
+    { "text": "Hornear.", "timerMinutes": 18 }
+  ],
+  "tips": ["El relleno frío es el secreto para que la masa no se humedezca."],
+  "license": "own",
+  "status": "draft"
+}

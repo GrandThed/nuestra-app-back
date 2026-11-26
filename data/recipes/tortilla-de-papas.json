@@ -1,0 +1,30 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "slug": "tortilla-de-papas",
+  "title": "Tortilla de papas",
+  "summary": "Papas tiernas cocidas en aceite y cuajadas con huevo, con o sin cebolla.",
+  "country": "ES",
+  "cuisine": "española",
+  "mealTypes": ["almuerzo", "cena"],
+  "servings": 4,
+  "prepMinutes": 15,
+  "cookMinutes": 35,
+  "difficulty": 2,
+  "costLevel": 1,
+  "dietTags": ["vegetariana", "sin_tacc", "sin_lactosa"],
+  "ingredients": [
+    { "ingredient": "papa", "quantity": 1000, "unit": "g", "preparation": "en láminas finas" },
+    { "ingredient": "huevo", "quantity": 6, "unit": "unidad" },
+    { "ingredient": "cebolla", "quantity": 1, "unit": "unidad", "preparation": "en pluma", "optional": true },
+    { "ingredient": "aceite", "quantity": 250, "unit": "ml", "preparation": "para cocinar las papas" },
+    { "ingredient": "sal", "quantity": null, "unit": "a_gusto" }
+  ],
+  "steps": [
+    { "text": "Cocinar las papas (y la cebolla) en el aceite a fuego medio-bajo, sin que se doren, hasta que estén tiernas.", "timerMinutes": 20 },
+    "Escurrir bien el aceite y mezclar las papas con los huevos batidos y sal. Dejar reposar 5 minutos.",
+    { "text": "Cocinar en una sartén con una cucharada del aceite a fuego medio.", "timerMinutes": 5 },
+    "Dar vuelta con ayuda de un plato y cocinar del otro lado hasta el punto deseado."
+  ],
+  "license": "own",
+  "status": "draft"
+}

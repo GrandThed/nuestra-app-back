@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "slug": "guiso-de-lentejas",
+  "title": "Guiso de lentejas",
+  "summary": "Guiso casero de lentejas con chorizo, verduras y papa, ideal para el invierno.",
+  "country": "AR",
+  "cuisine": "argentina",
+  "mealTypes": ["almuerzo", "cena"],
+  "servings": 4,
+  "prepMinutes": 20,
+  "cookMinutes": 50,
+  "difficulty": 1,
+  "costLevel": 1,
+  "dietTags": ["sin_lactosa", "sin_huevo"],
+  "ingredients": [
+    { "ingredient": "lentejas", "quantity": 300, "unit": "g" },
+    { "ingredient": "chorizo_colorado", "quantity": 1, "unit": "unidad", "preparation": "en rodajas" },
+    { "ingredient": "panceta", "quantity": 100, "unit": "g", "preparation": "en cubos", "optional": true },
+    { "ingredient": "cebolla", "quantity": 1, "unit": "unidad", "preparation": "picada" },
+    { "ingredient": "morron_rojo", "quantity": 1, "unit": "unidad", "preparation": "picado" },
+    { "ingredient": "zanahoria", "quantity": 2, "unit": "unidad", "preparation": "en rodajas" },
+    { "ingredient": "papa", "quantity": 2, "unit": "unidad", "preparation": "en cubos" },
+    { "ingredient": "zapallo", "quantity": 300, "unit": "g", "preparation": "en cubos" },
+    { "ingredient": "tomate_triturado", "quantity": 400, "unit": "ml" },
+    { "ingredient": "pimenton_dulce", "quantity": 1, "unit": "cda" },
+    { "ingredient": "agua", "quantity": 1000, "unit": "ml", "preparation": "o caldo" },
+    { "ingredient": "aceite", "quantity": 2, "unit": "cda" },
+    { "ingredient": "sal", "quantity": null, "unit": "a_gusto" }
+  ],
+  "steps": [
+    "Dorar el chorizo y la panceta en el aceite. Sumar la cebolla y el morrón y rehogar.",
+    "Agregar el pimentón, el tomate triturado y las lentejas enjuagadas.",
+    { "text": "Cubrir con el agua y cocinar a fuego bajo con la olla tapada.", "timerMinutes": 20 },
+    { "text": "Agregar la zanahoria, la papa y el zapallo y cocinar hasta que todo esté tierno, sumando agua si hace falta.", "timerMinutes": 25 },
+    "Salar al final y dejar reposar 5 minutos antes de servir."
+  ],
+  "license": "own",
+  "status": "draft"
+}

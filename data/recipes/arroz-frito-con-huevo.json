@@ -1,0 +1,35 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "slug": "arroz-frito-con-huevo",
+  "title": "Arroz frito con huevo",
+  "summary": "Arroz del día anterior salteado a fuego fuerte con huevo, verdeo, arvejas y salsa de soja.",
+  "country": "CN",
+  "cuisine": "china",
+  "mealTypes": ["almuerzo", "cena"],
+  "servings": 4,
+  "prepMinutes": 15,
+  "cookMinutes": 15,
+  "difficulty": 1,
+  "costLevel": 1,
+  "dietTags": ["vegetariana", "sin_lactosa"],
+  "ingredients": [
+    { "ingredient": "arroz", "quantity": 300, "unit": "g", "preparation": "cocido y frío, mejor del día anterior" },
+    { "ingredient": "huevo", "quantity": 3, "unit": "unidad", "preparation": "batidos" },
+    { "ingredient": "cebolla_de_verdeo", "quantity": 3, "unit": "unidad", "preparation": "en rodajas" },
+    { "ingredient": "arveja", "quantity": 150, "unit": "g" },
+    { "ingredient": "zanahoria", "quantity": 1, "unit": "unidad", "preparation": "en cubitos" },
+    { "ingredient": "ajo", "quantity": 2, "unit": "diente", "preparation": "picados" },
+    { "ingredient": "salsa_de_soja", "quantity": 3, "unit": "cda" },
+    { "ingredient": "aceite", "quantity": 2, "unit": "cda" }
+  ],
+  "steps": [
+    "Calentar una sartén grande o wok con el aceite a fuego fuerte.",
+    "Saltear el ajo, la zanahoria y la parte blanca del verdeo durante 2 minutos.",
+    "Correr las verduras a un costado, volcar los huevos y revolverlos hasta que cuajen.",
+    { "text": "Agregar el arroz frío y las arvejas y saltear sin parar para que se separen los granos.", "timerMinutes": 5 },
+    "Condimentar con la salsa de soja, sumar la parte verde del verdeo y servir."
+  ],
+  "tips": ["El arroz recién hecho se apelmaza: usalo frío, de la heladera."],
+  "license": "own",
+  "status": "draft"
+}

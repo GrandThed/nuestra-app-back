@@ -537,26 +537,6 @@ router.delete('/:id', async (req, res) => {
     // Collect all S3 file keys for cleanup
     const fileKeys = [];
 
-    // Board item files (photos, thumbnails, drawings)
-    const boardItems = await prisma.boardItem.findMany({
-      where: { board: { householdId: id }, type: 'photo' },
-      select: { url: true, thumbnailUrl: true, photoBackDrawingUrl: true }
-    });
-    for (const item of boardItems) {
-      if (item.url) fileKeys.push(item.url);
-      if (item.thumbnailUrl) fileKeys.push(item.thumbnailUrl);
-      if (item.photoBackDrawingUrl) fileKeys.push(item.photoBackDrawingUrl);
-    }
-
-    // Recipe images
-    const recipes = await prisma.recipe.findMany({
-      where: { householdId: id },
-      select: { imageUrl: true }
-    });
-    for (const recipe of recipes) {
-      if (recipe.imageUrl) fileKeys.push(recipe.imageUrl);
-    }
-
     // Expense receipts
     const expenses = await prisma.expense.findMany({
       where: { householdId: id },

@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "slug": "locro",
+  "title": "Locro",
+  "summary": "Guiso criollo de maíz blanco, porotos, zapallo y carnes, típico del 25 de Mayo.",
+  "country": "AR",
+  "region": "Noroeste",
+  "cuisine": "argentina",
+  "mealTypes": ["almuerzo", "cena"],
+  "servings": 6,
+  "prepMinutes": 30,
+  "cookMinutes": 180,
+  "difficulty": 2,
+  "costLevel": 2,
+  "dietTags": [],
+  "ingredients": [
+    { "ingredient": "maiz_blanco_partido", "quantity": 500, "unit": "g", "preparation": "remojado desde la noche anterior" },
+    { "ingredient": "porotos_blancos", "quantity": 250, "unit": "g", "preparation": "remojados desde la noche anterior" },
+    { "ingredient": "zapallo", "quantity": 1000, "unit": "g", "preparation": "en cubos" },
+    { "ingredient": "falda", "quantity": 500, "unit": "g", "preparation": "en trozos" },
+    { "ingredient": "panceta", "quantity": 200, "unit": "g", "preparation": "en cubos" },
+    { "ingredient": "chorizo_colorado", "quantity": 2, "unit": "unidad", "preparation": "en rodajas" },
+    { "ingredient": "cebolla", "quantity": 1, "unit": "unidad", "preparation": "picada" },
+    { "ingredient": "pimenton_dulce", "quantity": 1, "unit": "cda" },
+    { "ingredient": "comino", "quantity": 1, "unit": "cdita" },
+    { "ingredient": "agua", "quantity": 3000, "unit": "ml" },
+    { "ingredient": "sal", "quantity": null, "unit": "a_gusto" }
+  ],
+  "steps": [
+    "La noche anterior, poner en remojo el maíz y los porotos por separado.",
+    { "text": "Escurrir, cubrir con el agua en una olla grande y hervir a fuego bajo.", "timerMinutes": 60 },
+    "Agregar la falda, la panceta, el chorizo y la cebolla. Seguir cocinando a fuego bajo.",
+    { "text": "Sumar el zapallo y cocinar revolviendo seguido para que no se pegue, hasta que el zapallo se deshaga y el locro espese.", "timerMinutes": 90 },
+    "Condimentar con pimentón, comino y sal. Servir bien caliente."
+  ],
+  "tips": ["Se acompaña con una salsa de grasa, pimentón, ají molido y cebolla de verdeo."],
+  "license": "own",
+  "status": "draft"
+}

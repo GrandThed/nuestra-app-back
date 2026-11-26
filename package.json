@@ -4,24 +4,21 @@
   "description": "Backend API for nuestra_app - Household Hub",
   "main": "src/index.js",
   "scripts": {
-    "start": "prisma generate && prisma db push && node prisma/seed.js && node src/index.js",
+    "start": "prisma generate && prisma db push && node src/index.js",
     "build": "echo 'Build complete'",
     "dev": "nodemon src/index.js",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "db:seed": "node prisma/seed.js",
-    "test": "jest"
-  },
-  "prisma": {
-    "seed": "node prisma/seed.js"
+    "test": "node --test",
+    "recipes:check": "node scripts/import-recipes.js --check",
+    "recipes:import": "node scripts/import-recipes.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.39.0",
     "@aws-sdk/client-s3": "^3.470.0",
     "@aws-sdk/s3-request-presigner": "^3.470.0",
     "@prisma/client": "^6.2.0",
@@ -39,6 +36,7 @@
     "sharp": "^0.33.2"
   },
   "devDependencies": {
+    "ajv": "^8.20.0",
     "nodemon": "^3.0.2",
     "prisma": "^6.2.0"
   }

@@ -1,0 +1,31 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "slug": "guacamole",
+  "title": "Guacamole",
+  "summary": "Palta pisada con tomate, cebolla, lima y cilantro, para picar o acompañar.",
+  "country": "MX",
+  "cuisine": "mexicana",
+  "mealTypes": ["entrada", "snack", "acompanamiento"],
+  "servings": 4,
+  "prepMinutes": 10,
+  "cookMinutes": 0,
+  "difficulty": 1,
+  "costLevel": 2,
+  "dietTags": ["vegana", "vegetariana", "sin_tacc", "sin_lactosa", "sin_huevo"],
+  "ingredients": [
+    { "ingredient": "palta", "quantity": 2, "unit": "unidad", "preparation": "maduras" },
+    { "ingredient": "tomate", "quantity": 1, "unit": "unidad", "preparation": "sin semillas, en cubitos" },
+    { "ingredient": "cebolla_morada", "quantity": 0.5, "unit": "unidad", "preparation": "picada fina" },
+    { "ingredient": "lima", "quantity": 1, "unit": "unidad", "preparation": "el jugo" },
+    { "ingredient": "cilantro", "quantity": 1, "unit": "cda", "preparation": "picado" },
+    { "ingredient": "aji_picante", "quantity": 0.5, "unit": "unidad", "preparation": "picado", "optional": true },
+    { "ingredient": "sal", "quantity": null, "unit": "a_gusto" }
+  ],
+  "steps": [
+    "Pisar la palta con un tenedor, dejando algunos trozos.",
+    "Agregar el jugo de lima y la sal enseguida para que no se oscurezca.",
+    "Sumar el tomate, la cebolla, el cilantro y el ají. Mezclar y servir."
+  ],
+  "license": "own",
+  "status": "draft"
+}

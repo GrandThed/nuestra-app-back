@@ -6,11 +6,8 @@
 @token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIwYjM1ODA1MC1mNWQ2LTRmOTEtYTk5YS1kN2FiOTBjMzkyY2UiLCJlbWFpbCI6InRlc3R1c2VyQGV4YW1wbGUuY29tIiwiaWF0IjoxNzY3NzYyMDE0LCJleHAiOjE3NzAxODEyMTR9.0Bscnc85-pRbbnXOaiDNs1amRhBTFiZy_h2VBtvxnzE
 @householdId = 6575741a-199c-47b5-b770-0db516bfdc30
 @userId = 0b358050-f5d6-4f91-a99a-d7ab90c392ce
-@boardId = 06486f5f-e0c5-4354-b686-172185ee43f8
 
-@menuPlanId = b1fbbaac-f510-40e3-9414-963a0b6d1597
 
-@wishlistItemId = 1a2b3c4d-5e6f-7081-9201-112131415161
 
 @categoryId = 1a2b3c4d-5e6f-7081-9201-112131415161
 ### ============================================
@@ -104,414 +101,6 @@ Content-Type: application/json
 
 {
   "income": 50000.00
-}
-
-### ============================================
-### Boards
-### ============================================
-
-### List Boards
-GET {{baseUrl}}/api/boards?householdId={{householdId}}
-Authorization: Bearer {{token}}
-
-### Create Board
-POST {{baseUrl}}/api/boards
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "householdId": "{{householdId}}",
-  "name": "Travel Ideas"
-}
-
-### Get Board with Items
-# @boardId = paste-board-id-here
-GET {{baseUrl}}/api/boards/{{boardId}}
-Authorization: Bearer {{token}}
-
-### Add Link to Board
-POST {{baseUrl}}/api/boards/{{boardId}}/items/link
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "url": "https://example.com/article",
-  "title": "Interesting Article"
-}
-
-### Add Photo to Board (use curl - see comment below)
-# curl -X POST "https://nuestra-app-back-production.up.railway.app/api/boards/{{boardId}}/items/photo" \
-#   -H "Authorization: Bearer {{token}}" \
-#   -F "photo=@/path/to/your/image.jpg" \
-#   -F "title=My Photo" \
-#   -F "description=Photo description"
-
-### Delete Board
-DELETE {{baseUrl}}/api/boards/{{boardId}}
-Authorization: Bearer {{token}}
-
-### ============================================
-### Recipes
-### ============================================
-
-@recipeId = 8e92bb93-33a2-4d7e-adca-20624cda7b30
-
-### List Recipes
-GET {{baseUrl}}/api/recipes?householdId={{householdId}}
-Authorization: Bearer {{token}}
-
-### List Recipes with Search
-GET {{baseUrl}}/api/recipes?householdId={{householdId}}&search=pasta
-Authorization: Bearer {{token}}
-
-### Create Recipe
-POST {{baseUrl}}/api/recipes
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "householdId": "{{householdId}}",
-  "title": "Pasta Carbonara",
-  "ingredients": [
-    { "name": "Spaghetti", "quantity": 400, "unit": "g" },
-    { "name": "Pancetta", "quantity": 200, "unit": "g" },
-    { "name": "Egg", "quantity": 4, "unit": "units" },
-    { "name": "Parmesan", "quantity": 100, "unit": "g" }
-  ],
-  "instructions": [
-    "Boil water and cook pasta al dente",
-    "Fry pancetta until crispy",
-    "Mix eggs with grated parmesan",
-    "Combine hot pasta with pancetta, remove from heat",
-    "Add egg mixture and toss quickly"
-  ],
-  "servings": 4
-}
-
-### Create Recipe WITH ALTERNATIVES (can swap ingredients when adding to menu)
-POST {{baseUrl}}/api/recipes
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "householdId": "{{householdId}}",
-  "title": "Roasted Chicken",
-  "ingredients": [
-    {
-      "name": "Chicken",
-      "quantity": 1.5,
-      "unit": "kg",
-      "alternatives": [
-        { "name": "Beef roast", "quantity": 1.5, "unit": "kg" },
-        { "name": "Pork loin", "quantity": 1.5, "unit": "kg" }
-      ]
-    },
-    {
-      "name": "Potato",
-      "quantity": 6,
-      "unit": "units",
-      "alternatives": [
-        { "name": "Sweet potato", "quantity": 4, "unit": "units" },
-        { "name": "Butternut squash", "quantity": 1, "unit": "unit" }
-      ]
-    },
-    { "name": "Rosemary", "quantity": 2, "unit": "sprigs" },
-    { "name": "Garlic", "quantity": 4, "unit": "cloves" },
-    { "name": "Olive oil", "quantity": 3, "unit": "tbsp" }
-  ],
-  "instructions": [
-    "Preheat oven to 200°C",
-    "Season chicken with salt, pepper, and rosemary",
-    "Cut potatoes and toss with olive oil and garlic",
-    "Roast chicken for 1 hour, add potatoes halfway through",
-    "Rest for 10 minutes before serving"
-  ],
-  "servings": 4
-}
-
-### Create Seasonal Recipe (with seasonal vegetables)
-POST {{baseUrl}}/api/recipes
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "householdId": "{{householdId}}",
-  "title": "Tomato Basil Salad",
-  "ingredients": [
-    { "name": "Tomato", "quantity": 4, "unit": "units" },
-    { "name": "Basil", "quantity": 1, "unit": "bunch" },
-    { "name": "Onion", "quantity": 1, "unit": "unit" },
-    { "name": "Olive oil", "quantity": 3, "unit": "tbsp" }
-  ],
-  "instructions": [
-    "Slice tomatoes",
-    "Chop basil leaves",
-    "Slice onion thinly",
-    "Combine and drizzle with olive oil"
-  ],
-  "servings": 2
-}
-
-### Get Recipe (includes seasonality info)
-GET {{baseUrl}}/api/recipes/{{recipeId}}
-Authorization: Bearer {{token}}
-
-### Update Recipe
-PATCH {{baseUrl}}/api/recipes/{{recipeId}}
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "title": "Pasta Carbonara Classic",
-  "servings": 6
-}
-
-### Delete Recipe
-DELETE {{baseUrl}}/api/recipes/{{recipeId}}
-Authorization: Bearer {{token}}
-
-### Get Seasonal Vegetables (shows what's in season now)
-GET {{baseUrl}}/api/recipes/seasonal-vegetables?householdId={{householdId}}
-Authorization: Bearer {{token}}
-
-### ============================================
-### Menu Planner (Flexible Date-Based)
-### ============================================
-
-### List Menu Plans
-GET {{baseUrl}}/api/menus?householdId={{householdId}}
-Authorization: Bearer {{token}}
-
-### Get Upcoming Menu Items (default: next 7 days)
-GET {{baseUrl}}/api/menus/upcoming?householdId={{householdId}}
-Authorization: Bearer {{token}}
-
-### Get Upcoming Menu Items (custom date range)
-GET {{baseUrl}}/api/menus/upcoming?householdId={{householdId}}&from=2026-01-06&to=2026-01-20
-Authorization: Bearer {{token}}
-
-### Create Menu Plan
-POST {{baseUrl}}/api/menus
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "householdId": "{{householdId}}",
-  "name": "Week of Jan 6"
-}
-
-### Get Menu Plan by ID
-GET {{baseUrl}}/api/menus/{{menuPlanId}}
-Authorization: Bearer {{token}}
-
-### Delete Menu Plan
-DELETE {{baseUrl}}/api/menus/{{menuPlanId}}
-Authorization: Bearer {{token}}
-
-### Add Menu Item (recipe to specific date/meal)
-POST {{baseUrl}}/api/menus/{{menuPlanId}}/items
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "recipeId": "{{recipeId}}",
-  "date": "2026-01-06",
-  "mealType": "dinner"
-}
-
-### Add Menu Item WITH SUBSTITUTION (swap an ingredient)
-### Example: Recipe has "Chicken" but we want "Beef" instead
-POST {{baseUrl}}/api/menus/{{menuPlanId}}/items
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "recipeId": "{{recipeId}}",
-  "date": "2026-01-07",
-  "mealType": "lunch",
-  "substitutions": {
-    "Chicken": { "name": "Beef", "quantity": 1, "unit": "kg" },
-    "Tomato": { "name": "Bell Pepper", "quantity": 2, "unit": "units" }
-  }
-}
-
-### Update Menu Item (move to different date/meal)
-@menuItemId = paste-menu-item-id-here
-PATCH {{baseUrl}}/api/menus/{{menuPlanId}}/items/{{menuItemId}}
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "date": "2026-01-08",
-  "mealType": "lunch"
-}
-
-### Update Menu Item with substitution changes
-PATCH {{baseUrl}}/api/menus/{{menuPlanId}}/items/{{menuItemId}}
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "substitutions": {
-    "Spaghetti": { "name": "Penne", "quantity": 400, "unit": "g" }
-  }
-}
-
-### Clear substitutions from menu item (use original recipe)
-PATCH {{baseUrl}}/api/menus/{{menuPlanId}}/items/{{menuItemId}}
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "substitutions": null
-}
-
-### Delete Menu Item
-DELETE {{baseUrl}}/api/menus/{{menuPlanId}}/items/{{menuItemId}}
-Authorization: Bearer {{token}}
-
-### Generate Shopping List from Menu (creates wishlist items!)
-POST {{baseUrl}}/api/menus/{{menuPlanId}}/generate-shopping
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "servingsMultiplier": 1.0
-}
-
-### ============================================
-### Wishlists
-### ============================================
-
-@wishlistCategoryId = paste-category-id-here
-@wishlistItemId = paste-item-id-here
-
-### --- Categories ---
-
-### List Wishlist Categories
-GET {{baseUrl}}/api/wishlists/categories?householdId={{householdId}}
-Authorization: Bearer {{token}}
-
-### Create Wishlist Category
-POST {{baseUrl}}/api/wishlists/categories
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "householdId": "{{householdId}}",
-  "name": "Gift Ideas",
-  "sortOrder": 10
-}
-
-### Update Wishlist Category
-PATCH {{baseUrl}}/api/wishlists/categories/{{wishlistCategoryId}}
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "name": "Birthday Gifts",
-  "sortOrder": 5
-}
-
-### Delete Wishlist Category
-DELETE {{baseUrl}}/api/wishlists/categories/{{wishlistCategoryId}}
-Authorization: Bearer {{token}}
-
-### --- Items ---
-
-### List Wishlist Items (all)
-GET {{baseUrl}}/api/wishlists?householdId={{householdId}}
-Authorization: Bearer {{token}}
-
-### List Wishlist Items (by category)
-GET {{baseUrl}}/api/wishlists?householdId={{householdId}}&categoryId={{wishlistCategoryId}}
-Authorization: Bearer {{token}}
-
-### List Wishlist Items (unchecked only)
-GET {{baseUrl}}/api/wishlists?householdId={{householdId}}&checked=false
-Authorization: Bearer {{token}}
-
-### List Wishlist Items (personal only)
-GET {{baseUrl}}/api/wishlists?householdId={{householdId}}&ownerType=personal
-Authorization: Bearer {{token}}
-
-### List Wishlist Items (shared only)
-GET {{baseUrl}}/api/wishlists?householdId={{householdId}}&ownerType=shared
-Authorization: Bearer {{token}}
-
-### Create Wishlist Item (shared)
-POST {{baseUrl}}/api/wishlists
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "householdId": "{{householdId}}",
-  "categoryId": "{{wishlistCategoryId}}",
-  "name": "Olive Oil",
-  "quantity": 1,
-  "unit": "bottle",
-  "ownerType": "shared"
-}
-
-### Create Wishlist Item (personal - visible to household for gift ideas)
-POST {{baseUrl}}/api/wishlists
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "householdId": "{{householdId}}",
-  "categoryId": "{{wishlistCategoryId}}",
-  "name": "New Headphones",
-  "url": "https://example.com/headphones",
-  "price": 150.00,
-  "preferenceEmoji": "🎧",
-  "ownerType": "personal"
-}
-
-### Toggle Item Checked
-PATCH {{baseUrl}}/api/wishlists/{{wishlistItemId}}
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "checked": true
-}
-
-### Update Wishlist Item
-PATCH {{baseUrl}}/api/wishlists/{{wishlistItemId}}
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "name": "Extra Virgin Olive Oil",
-  "quantity": 2
-}
-
-### Delete Wishlist Item
-DELETE {{baseUrl}}/api/wishlists/{{wishlistItemId}}
-Authorization: Bearer {{token}}
-
-### Clear All Checked Items (household-wide)
-DELETE {{baseUrl}}/api/wishlists/clear-checked?householdId={{householdId}}
-Authorization: Bearer {{token}}
-
-### Clear Checked Items (specific category)
-DELETE {{baseUrl}}/api/wishlists/clear-checked?householdId={{householdId}}&categoryId={{wishlistCategoryId}}
-Authorization: Bearer {{token}}
-
-### Bulk Create Items (for programmatic use)
-POST {{baseUrl}}/api/wishlists/bulk
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "householdId": "{{householdId}}",
-  "categoryId": "{{wishlistCategoryId}}",
-  "items": [
-    { "name": "Milk", "quantity": 2, "unit": "liters" },
-    { "name": "Bread", "quantity": 1, "unit": "loaf" },
-    { "name": "Eggs", "quantity": 12, "unit": "units" }
-  ]
 }
 
 ### ============================================
@@ -657,152 +246,85 @@ Authorization: Bearer {{token}}
 GET {{baseUrl}}/api/expenses/summary?householdId={{householdId}}&month=1&year=2026&settledOnly=false
 Authorization: Bearer {{token}}
 
+
 ### ============================================
-### Calendar
+### Fixed-expense predictions and installments
 ### ============================================
 
-@eventId = paste-event-id-here
-
-### --- Events ---
-
-### List Calendar Events (3 months: Dec 2025 - Feb 2026)
-GET {{baseUrl}}/api/calendar?householdId={{householdId}}&from=2025-12-01&to=2026-02-28
+### Suggested fixed expenses for a month (services, rent, subscriptions)
+GET {{baseUrl}}/api/expenses/predictions?householdId={{householdId}}&month=11&year=2026
 Authorization: Bearer {{token}}
 
-### List Calendar Events (current month + 1 before/after)
-GET {{baseUrl}}/api/calendar?householdId={{householdId}}&from=2025-12-01&to=2026-02-28
-Authorization: Bearer {{token}}
-
-### Get Single Event
-GET {{baseUrl}}/api/calendar/{{eventId}}
-Authorization: Bearer {{token}}
-
-### Create Simple Event
-POST {{baseUrl}}/api/calendar
+### Load accepted suggestions
+POST {{baseUrl}}/api/expenses/predictions/apply
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "householdId": "{{householdId}}",
-  "title": "Dinner with friends",
-  "startDate": "2026-01-15T19:00:00Z",
-  "endDate": "2026-01-15T22:00:00Z",
-  "allDay": false
+  "items": [
+    { "description": "Internet", "amount": 22000, "date": "2026-11-05T00:00:00.000", "categoryId": "{{expenseCategoryId}}" }
+  ]
 }
 
-### Create All-Day Event
-POST {{baseUrl}}/api/calendar
+### Create a purchase in 6 cuotas (amount is the total)
+POST {{baseUrl}}/api/expenses
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "householdId": "{{householdId}}",
-  "title": "Birthday",
-  "startDate": "2026-01-20",
-  "allDay": true
+  "description": "Heladera",
+  "amount": 600000,
+  "date": "2026-11-26T00:00:00.000",
+  "installments": 6
 }
 
-### Create Recurring Event (weekly)
-POST {{baseUrl}}/api/calendar
+### ============================================
+### Assistant conversation history (model runs on the phone)
+### ============================================
+
+### Latest conversation of the signed-in user
+GET {{baseUrl}}/api/assistant/history?householdId={{householdId}}
+Authorization: Bearer {{token}}
+
+### Append one turn
+POST {{baseUrl}}/api/assistant/messages
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "householdId": "{{householdId}}",
-  "title": "Weekly Team Meeting",
-  "startDate": "2026-01-07T10:00:00Z",
-  "endDate": "2026-01-07T11:00:00Z",
-  "recurrence": "weekly",
-  "recurrenceEndDate": "2026-03-31"
+  "conversationId": "0123456789abcdef0123456789abcdef",
+  "messages": [
+    { "role": "user", "content": "¿Cuánto gastamos este mes?" },
+    { "role": "assistant", "content": "Gastaron $ 158.600.", "metadata": { "kind": "reply" } }
+  ]
 }
 
-### Create Recurring Event (monthly)
-POST {{baseUrl}}/api/calendar
+### ============================================
+### Recipes and household food preferences
+### ============================================
+
+### Search (preferences applied automatically)
+GET {{baseUrl}}/api/recipes/search?householdId={{householdId}}&q=lentejas&limit=5
+Authorization: Bearer {{token}}
+
+### Search by country and ingredient
+GET {{baseUrl}}/api/recipes/search?householdId={{householdId}}&country=peruana&ingredient=limon
+Authorization: Bearer {{token}}
+
+### Full recipe scaled to 2 servings
+GET {{baseUrl}}/api/recipes/tortilla-de-papas?householdId={{householdId}}&servings=2
+Authorization: Bearer {{token}}
+
+### List the household preferences
+GET {{baseUrl}}/api/recipes/preferences?householdId={{householdId}}
+Authorization: Bearer {{token}}
+
+### "We don't like beetroot" (aliases work: betarraga, beterraga)
+POST {{baseUrl}}/api/recipes/preferences
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{
-  "householdId": "{{householdId}}",
-  "title": "Monthly Bills Due",
-  "startDate": "2026-01-01",
-  "allDay": true,
-  "recurrence": "monthly"
-}
-
-### Create Event Linked to Board (album)
-POST {{baseUrl}}/api/calendar
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "householdId": "{{householdId}}",
-  "title": "Trip to the beach",
-  "description": "Weekend getaway",
-  "startDate": "2026-02-14",
-  "endDate": "2026-02-16",
-  "allDay": true,
-  "linkedBoardId": "{{boardId}}"
-}
-
-### Create Event Linked to Recipe
-POST {{baseUrl}}/api/calendar
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "householdId": "{{householdId}}",
-  "title": "Cooking class",
-  "startDate": "2026-01-25T18:00:00Z",
-  "linkedRecipeId": "{{recipeId}}"
-}
-
-### Create Event Linked to Menu Plan
-POST {{baseUrl}}/api/calendar
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "householdId": "{{householdId}}",
-  "title": "Meal prep day",
-  "startDate": "2026-01-12",
-  "allDay": true,
-  "linkedMenuPlanId": "{{menuPlanId}}"
-}
-
-### Update Event
-PATCH {{baseUrl}}/api/calendar/{{eventId}}
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "title": "Updated Event Title",
-  "description": "New description"
-}
-
-### Update Event - Change Recurrence
-PATCH {{baseUrl}}/api/calendar/{{eventId}}
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "recurrence": "daily",
-  "recurrenceEndDate": "2026-02-28"
-}
-
-### Delete Event (all occurrences)
-DELETE {{baseUrl}}/api/calendar/{{eventId}}
-Authorization: Bearer {{token}}
-
-### Delete Future Occurrences Only
-DELETE {{baseUrl}}/api/calendar/{{eventId}}?deleteRecurring=future&occurrenceDate=2026-02-01
-Authorization: Bearer {{token}}
-
-### --- Timeline ---
-
-### Get Unified Timeline (all modules combined)
-GET {{baseUrl}}/api/calendar/timeline?householdId={{householdId}}&from=2026-01-01&to=2026-01-31
-Authorization: Bearer {{token}}
-
-### Get Timeline for 3 Months
-GET {{baseUrl}}/api/calendar/timeline?householdId={{householdId}}&from=2025-12-01&to=2026-02-28
-Authorization: Bearer {{token}}
+{ "householdId": "{{householdId}}", "kind": "dislike", "ingredient": "remolacha", "note": "No nos gusta" }

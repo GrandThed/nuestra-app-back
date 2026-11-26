@@ -19,22 +19,13 @@ model User {
   createdAt  DateTime @default(now())
 
   householdMembers   HouseholdMember[]
-  boardItems         BoardItem[]
-  boardItemComments  BoardItemComment[]
-  recipes            Recipe[]
-  recipeFavorites    RecipeFavorite[]
-  recipeRatings      RecipeRating[]
   expenses           Expense[]
   expenseSplits      ExpenseSplit[]
   recurringExpenses  RecurringExpense[]
-  wishlistItems      WishlistItem[]
-  wishlistVotes      WishlistVote[]
-  purchaseHistory    WishlistPurchaseHistory[]
-  calendarEvents     CalendarEvent[]
-  taskCompletions    TaskCompletion[]
   activityLogs       ActivityLog[]
   userPreferences    UserPreference[]
   chatMessages       ChatMessage[]
+  foodPreferences    FoodPreference[]
   invitesCreated     HouseholdInvite[] @relation("InvitesCreated")
   invitesUsed        HouseholdInvite[] @relation("InvitesUsed")
 
@@ -50,19 +41,12 @@ model Household {
 
   members            HouseholdMember[]
   invites            HouseholdInvite[]
-  boards             Board[]
-  tags               Tag[]
-  recipes            Recipe[]
-  menuPlans          MenuPlan[]
   expenseCategories  ExpenseCategory[]
   expenses           Expense[]
   recurringExpenses  RecurringExpense[]
   expenseBudgets     ExpenseBudget[]
-  wishlistCategories WishlistCategory[]
-  wishlistItems      WishlistItem[]
-  purchaseHistory    WishlistPurchaseHistory[]
-  calendarEvents     CalendarEvent[]
-  taskCompletions    TaskCompletion[]
+  recipes            Recipe[]
+  foodPreferences    FoodPreference[]
   activityLogs       ActivityLog[]
   chatMessages       ChatMessage[]
 }
@@ -98,185 +82,6 @@ model HouseholdInvite {
   usedBy    User?     @relation("InvitesUsed", fields: [usedById], references: [id])
 }
 
-// ==================== BOARDS (Pinterest-style) ====================
-
-model Board {
-  id                    String   @id @default(uuid())
-  householdId           String
-  name                  String
-  coverUrl              String?
-  compositeThumbnailKey String?
-  createdById           String
-  createdAt             DateTime @default(now())
-
-  household      Household       @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  items          BoardItem[]
-  calendarEvents CalendarEvent[]
-}
-
-model BoardItem {
-  id                   String   @id @default(uuid())
-  boardId              String
-  type                 String   // link, photo
-  url                  String   // external URL for links, Tigris URL for photos
-  thumbnailUrl         String?
-  title                String?
-  description          String?
-  linkPreviewImage     String?  // auto-fetched og:image for links
-  photoBackDrawingUrl  String?  // for photo flip side
-  photoBackText        String?
-  photoBackDate        DateTime?
-  photoBackPlace       String?
-  sortOrder            Int      @default(0)
-  createdById          String
-  createdAt            DateTime @default(now())
-
-  board     Board              @relation(fields: [boardId], references: [id], onDelete: Cascade)
-  createdBy User               @relation(fields: [createdById], references: [id])
-  tags      BoardItemTag[]
-  comments  BoardItemComment[]
-}
-
-model Tag {
-  id          String   @id @default(uuid())
-  householdId String
-  name        String
-  color       String   @default("#667eea")
-  createdAt   DateTime @default(now())
-
-  household Household    @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  boardItems BoardItemTag[]
-
-  @@unique([householdId, name])
-}
-
-model BoardItemTag {
-  id          String @id @default(uuid())
-  boardItemId String
-  tagId       String
-
-  boardItem BoardItem @relation(fields: [boardItemId], references: [id], onDelete: Cascade)
-  tag       Tag       @relation(fields: [tagId], references: [id], onDelete: Cascade)
-
-  @@unique([boardItemId, tagId])
-}
-
-model BoardItemComment {
-  id          String   @id @default(uuid())
-  boardItemId String
-  userId      String
-  content     String?
-  emoji       String?  // emoji reaction
-  createdAt   DateTime @default(now())
-
-  boardItem BoardItem @relation(fields: [boardItemId], references: [id], onDelete: Cascade)
-  user      User      @relation(fields: [userId], references: [id])
-}
-
-// ==================== RECIPE BOOK ====================
-
-model Recipe {
-  id              String   @id @default(uuid())
-  householdId     String
-  title           String
-  ingredients     Json     // array of { name, quantity, unit }
-  instructions    Json     // array of steps
-  imageUrl        String?
-  servings        Int?
-  sourceUrl       String?
-  prepTimeMinutes Int?
-  cookTimeMinutes Int?
-  createdById     String
-  createdAt       DateTime @default(now())
-
-  household      Household        @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  createdBy      User             @relation(fields: [createdById], references: [id])
-  menuItems      MenuItem[]
-  wishlistItems  WishlistItem[]
-  calendarEvents CalendarEvent[]
-  ratings        RecipeRating[]
-  favorites      RecipeFavorite[]
-}
-
-model RecipeRating {
-  id        String   @id @default(uuid())
-  recipeId  String
-  userId    String
-  rating    Int      // 1-5
-  note      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  user   User   @relation(fields: [userId], references: [id])
-
-  @@unique([recipeId, userId])
-}
-
-model RecipeFavorite {
-  id        String   @id @default(uuid())
-  recipeId  String
-  userId    String
-  createdAt DateTime @default(now())
-
-  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  user   User   @relation(fields: [userId], references: [id])
-
-  @@unique([recipeId, userId])
-}
-
-model SeasonalVegetable {
-  id             String  @id @default(uuid())
-  name           String  @unique
-  nameEs         String? // Spanish translation
-  namePt         String? // Portuguese translation
-  startWeek      Int     // 1-52, Northern Hemisphere start week
-  endWeek        Int     // 1-52, Northern Hemisphere end week (wraps if < startWeek)
-  startWeekSouth Int?    // 1-52, Southern Hemisphere start week (null = use offset)
-  endWeekSouth   Int?    // 1-52, Southern Hemisphere end week (null = use offset)
-}
-
-model SeasonalFruit {
-  id             String  @id @default(uuid())
-  name           String  @unique
-  nameEs         String? // Spanish translation
-  namePt         String? // Portuguese translation
-  startWeek      Int     // 1-52, Northern Hemisphere start week
-  endWeek        Int     // 1-52, Northern Hemisphere end week (wraps if < startWeek)
-  startWeekSouth Int?    // 1-52, Southern Hemisphere start week (null = use offset)
-  endWeekSouth   Int?    // 1-52, Southern Hemisphere end week (null = use offset)
-}
-
-// ==================== MENU PLANNER ====================
-
-model MenuPlan {
-  id          String   @id @default(uuid())
-  householdId String
-  name        String?  // Optional name like "Week of Jan 6" or "Holiday meals"
-  createdAt   DateTime @default(now())
-
-  household      Household       @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  items          MenuItem[]
-  calendarEvents CalendarEvent[]
-}
-
-model MenuItem {
-  id                 String   @id @default(uuid())
-  menuPlanId         String
-  recipeId           String
-  date               DateTime // Actual date for the meal
-  mealType           String   // breakfast, lunch, dinner, snack
-  substitutions      Json?    // { "Chicken": { name: "Beef", quantity: 1, unit: "kg" }, ... }
-  isLeftover         Boolean  @default(false)
-  originalMenuItemId String?  // points to source meal if leftover
-  createdAt          DateTime @default(now())
-
-  menuPlan     MenuPlan  @relation(fields: [menuPlanId], references: [id], onDelete: Cascade)
-  recipe       Recipe    @relation(fields: [recipeId], references: [id])
-  originalItem MenuItem? @relation("LeftoverSource", fields: [originalMenuItemId], references: [id])
-  leftovers    MenuItem[] @relation("LeftoverSource")
-}
-
 // ==================== EXPENSE SPLITTER ====================
 
 model ExpenseCategory {
@@ -304,7 +109,9 @@ model Expense {
   categoryId           String?
   paidById             String
   recurringExpenseId   String?
-  linkedWishlistItemId String?
+  installmentGroupId   String?  // shared by every cuota of one purchase
+  installmentNumber    Int?     // 1-based cuota number
+  installmentCount     Int?     // total cuotas of the purchase
   createdAt            DateTime @default(now())
 
   household        Household         @relation(fields: [householdId], references: [id], onDelete: Cascade)
@@ -312,6 +119,9 @@ model Expense {
   paidBy           User              @relation(fields: [paidById], references: [id])
   recurringExpense RecurringExpense? @relation(fields: [recurringExpenseId], references: [id])
   splits           ExpenseSplit[]
+
+  @@index([householdId, date])
+  @@index([installmentGroupId])
 }
 
 model ExpenseSplit {
@@ -364,121 +174,7 @@ model ExpenseBudget {
   @@unique([householdId, categoryId, month, year])
 }
 
-// ==================== WISHLISTS ====================
-
-model WishlistCategory {
-  id          String  @id @default(uuid())
-  householdId String
-  name        String  // buy now, buy when we can, gift ideas
-  description String? // optional subtitle (e.g. date range for shopping lists)
-  type        String  @default("custom") // system, custom
-  sortOrder   Int     @default(0)
-
-  household Household      @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  items     WishlistItem[]
-
-  @@unique([householdId, name])
-}
-
-model WishlistItem {
-  id               String    @id @default(uuid())
-  householdId      String
-  categoryId       String
-  ownerType        String    // personal, shared
-  userId           String?   // null if shared
-  name             String
-  url              String?
-  price            Decimal?  @db.Decimal(12, 2)
-  preferenceEmoji  String?
-  quantity         Decimal?  @db.Decimal(10, 2)
-  unit             String?
-  checked          Boolean   @default(false)
-  isSecret         Boolean   @default(false)
-  hiddenFromUserId String?   // who can't see this item (for gifts)
-  archivedAt       DateTime? // soft delete for purchase history
-  sourceRecipeId   String?   // if generated from menu planner
-  createdAt        DateTime  @default(now())
-
-  household    Household        @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  category     WishlistCategory @relation(fields: [categoryId], references: [id])
-  user         User?            @relation(fields: [userId], references: [id])
-  sourceRecipe Recipe?          @relation(fields: [sourceRecipeId], references: [id])
-  votes        WishlistVote[]
-}
-
-model WishlistVote {
-  id             String   @id @default(uuid())
-  wishlistItemId String
-  userId         String
-  priority       Int      // 1-5
-  createdAt      DateTime @default(now())
-
-  wishlistItem WishlistItem @relation(fields: [wishlistItemId], references: [id], onDelete: Cascade)
-  user         User         @relation(fields: [userId], references: [id])
-
-  @@unique([wishlistItemId, userId])
-}
-
-model WishlistPurchaseHistory {
-  id              String   @id @default(uuid())
-  householdId     String
-  name            String
-  price           Decimal? @db.Decimal(12, 2)
-  purchasedAt     DateTime @default(now())
-  purchasedById   String
-  linkedExpenseId String?
-  originalItemId  String?
-
-  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  purchasedBy User      @relation(fields: [purchasedById], references: [id])
-}
-
-// ==================== CALENDAR ====================
-
-model CalendarEvent {
-  id               String    @id @default(uuid())
-  householdId      String
-  title            String
-  description      String?
-  startDate        DateTime
-  endDate          DateTime?
-  allDay           Boolean   @default(false)
-  recurrence       String    @default("none") // none, daily, weekly, monthly, yearly
-  recurrenceEndDate DateTime?
-  colorHex         String?   // custom color override
-  linkedBoardId    String?
-  linkedRecipeId   String?
-  linkedMenuPlanId String?
-  createdById      String
-  createdAt        DateTime  @default(now())
-  isTask           Boolean   @default(false)
-  recurrenceInterval Int?    // for "every N days" task recurrence
-  recurrenceDays   String?   // comma-separated weekday codes: "mon,wed,fri"
-
-  household      Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  linkedBoard    Board?    @relation(fields: [linkedBoardId], references: [id])
-  linkedRecipe   Recipe?   @relation(fields: [linkedRecipeId], references: [id])
-  linkedMenuPlan MenuPlan? @relation(fields: [linkedMenuPlanId], references: [id])
-  createdBy      User      @relation(fields: [createdById], references: [id])
-  taskCompletions TaskCompletion[]
-}
-
-model TaskCompletion {
-  id             String   @id @default(uuid())
-  eventId        String
-  occurrenceDate DateTime
-  completedById  String
-  householdId    String
-  completedAt    DateTime @default(now())
-
-  event       CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  completedBy User          @relation(fields: [completedById], references: [id])
-  household   Household     @relation(fields: [householdId], references: [id], onDelete: Cascade)
-
-  @@unique([eventId, occurrenceDate])
-}
-
-// ==================== CHAT ====================
+// ==================== ASSISTANT CHAT HISTORY ====================
 
 model ChatMessage {
   id          String   @id @default(uuid())
@@ -489,13 +185,17 @@ model ChatMessage {
   imageUrls   String[] @default([])
   toolCalls   Json?    // [{tool, params}] for action tools in final response
   suggestions String[] @default([]) // LLM-suggested follow-up prompts
-  metadata    Json?    // For storing data_request/response type info
+  metadata    Json?    // On-device assistant: { kind: "reply" | "proposal", ... }
+  // On-device assistant conversation (shared by the household). Null on
+  // messages from the old server-side chat, which the assistant ignores.
+  conversationId String?
   createdAt   DateTime @default(now())
 
   household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
   user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([householdId, createdAt])
+  @@index([householdId, conversationId, createdAt])
 }
 
 // ==================== ACTIVITY & PREFERENCES ====================
@@ -526,4 +226,119 @@ model UserPreference {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, key])
+}
+
+// ==================== RECIPES ====================
+// Source of truth: data/recipes/*.json + data/ingredients.json, loaded with
+// `npm run recipes:import` (see data/README.md). Table names are explicit so
+// they never collide with the old "Recipe" table that the purge drops.
+
+model Recipe {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  householdId String?  // null = shared catalog; set = a household's own recipe
+  title       String
+  summary     String
+  country     String   // ISO 3166-1 alpha-2, e.g. AR, PE, IT
+  region      String?
+  cuisine     String?
+  mealTypes   String[] // desayuno, almuerzo, cena, merienda, postre, entrada, acompanamiento, snack
+  servings    Int
+  prepMinutes Int
+  cookMinutes Int
+  difficulty  Int      // 1 easy, 2 medium, 3 hard
+  costLevel   Int?     // 1 cheap, 2 medium, 3 expensive
+  dietTags    String[] // vegetariana, vegana, sin_tacc, sin_lactosa, sin_huevo
+  tips        String[] @default([])
+  source      String?
+  license     String   // own, cc0, cc-by, cc-by-sa
+  attribution String?
+  status      String   @default("draft") // draft, reviewed
+  searchText  String   // normalized title, summary, tags and ingredient names
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  household   Household?         @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  ingredients RecipeIngredient[]
+  steps       RecipeStep[]
+
+  @@index([country])
+  @@index([householdId])
+  @@map("recipes")
+}
+
+/// Shared ingredient catalog: names, regional synonyms, season, allergens and
+/// what is needed to convert units. Recipes point here so scaling, shopping
+/// lists and "what can I cook with X" are computed, not guessed by the model.
+model Ingredient {
+  id                String   @id // slug, e.g. "cebolla_morada"
+  name              String
+  aliases           String[] // regional synonyms: zapallo / calabaza, palta / aguacate
+  category          String
+  seasonMonthsSouth Int[]    // months in season in Argentina; empty = all year
+  allergens         String[] // gluten, huevo, leche, pescado, soja, ...
+  gramsPerUnit      Float?   // weight of 1 "unidad" or "diente" (approximate)
+  densityGPerMl     Float?   // for liquids: grams per ml
+
+  recipes     RecipeIngredient[]
+  preferences FoodPreference[]
+
+  @@map("ingredients")
+}
+
+model RecipeIngredient {
+  id           String  @id @default(uuid())
+  recipeId     String
+  position     Int
+  group        String? // "Para la masa", "Para el relleno"
+  ingredientId String
+  quantity     Float?  // null only for unit "a_gusto"
+  unit         String  // g, ml, unidad, diente, cda, cdita, taza, pizca, a_gusto
+  originalText String? // as written in the source, e.g. "2 tazas"
+  preparation  String? // "en cubos", "picada fina"
+  optional     Boolean @default(false)
+
+  recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id])
+
+  @@unique([recipeId, position])
+  @@index([ingredientId])
+  @@map("recipe_ingredients")
+}
+
+model RecipeStep {
+  id           String @id @default(uuid())
+  recipeId     String
+  position     Int
+  text         String
+  timerSeconds Int?
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, position])
+  @@map("recipe_steps")
+}
+
+/// What the household likes and dislikes. Applied by recipe search itself,
+/// so a dislike is enforced even when the assistant forgets it.
+/// Exactly one target is set: an ingredient, a whole category, an allergen
+/// or (for kind "diet") a diet tag.
+model FoodPreference {
+  id           String   @id @default(uuid())
+  householdId  String
+  kind         String   // dislike, allergy, like, diet
+  ingredientId String?  // e.g. remolacha
+  category     String?  // e.g. pescado
+  allergen     String?  // e.g. gluten
+  dietTag      String?  // kind "diet": e.g. vegetariana
+  note         String?
+  createdById  String?
+  createdAt    DateTime @default(now())
+
+  household  Household   @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  ingredient Ingredient? @relation(fields: [ingredientId], references: [id])
+  createdBy  User?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([householdId])
+  @@map("food_preferences")
 }

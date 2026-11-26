@@ -1,0 +1,32 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "slug": "spaghetti-al-pomodoro",
+  "title": "Spaghetti al pomodoro",
+  "summary": "Pasta con salsa simple de tomate, ajo, aceite de oliva y albahaca.",
+  "country": "IT",
+  "cuisine": "italiana",
+  "mealTypes": ["almuerzo", "cena"],
+  "servings": 4,
+  "prepMinutes": 10,
+  "cookMinutes": 25,
+  "difficulty": 1,
+  "costLevel": 1,
+  "dietTags": ["vegetariana", "sin_huevo"],
+  "ingredients": [
+    { "ingredient": "spaghetti", "quantity": 400, "unit": "g" },
+    { "ingredient": "tomate_triturado", "quantity": 800, "unit": "ml", "preparation": "o 1 kg de tomates maduros pelados, en temporada" },
+    { "ingredient": "ajo", "quantity": 2, "unit": "diente", "preparation": "en láminas" },
+    { "ingredient": "aceite_de_oliva", "quantity": 3, "unit": "cda" },
+    { "ingredient": "albahaca", "quantity": 10, "unit": "g", "preparation": "hojas" },
+    { "ingredient": "sal", "quantity": null, "unit": "a_gusto" },
+    { "ingredient": "queso_parmesano", "quantity": 40, "unit": "g", "preparation": "rallado", "optional": true }
+  ],
+  "steps": [
+    "Dorar apenas el ajo en el aceite de oliva a fuego bajo.",
+    { "text": "Agregar el tomate y sal y cocinar a fuego bajo hasta que la salsa espese.", "timerMinutes": 20 },
+    { "text": "Mientras tanto, hervir la pasta en abundante agua con sal.", "timerMinutes": 10 },
+    "Escurrir, mezclar con la salsa y la albahaca rota con la mano. Servir con queso rallado."
+  ],
+  "license": "own",
+  "status": "draft"
+}

@@ -38,7 +38,7 @@ app.get('/', (req, res) => {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nuestra App - Organiza tu hogar</title>
-  <meta name="description" content="La app para parejas y familias que quieren organizar su vida juntos. Tableros, recetas, menús, gastos compartidos y más.">
+  <meta name="description" content="La app para parejas y familias que quieren organizar su vida juntos. Gastos compartidos, presupuestos y un asistente que funciona en tu teléfono.">
   <meta property="og:title" content="Nuestra App - Organiza tu hogar">
   <meta property="og:description" content="La app para parejas y familias que quieren organizar su vida juntos.">
   <meta property="og:type" content="website">
@@ -200,7 +200,7 @@ app.get('/', (req, res) => {
   <section class="hero">
     <div class="hero-logo">🏠</div>
     <h1>Nuestra App</h1>
-    <p>La app para parejas y familias que quieren organizar su vida diaria juntos. Tableros compartidos, recetas, menús semanales, gastos divididos y más.</p>
+    <p>La app para parejas y familias que quieren organizar su vida diaria juntos. Gastos divididos, presupuestos, gastos fijos detectados automáticamente y un asistente privado.</p>
     <div class="download-buttons">
       <a href="#" class="download-btn" onclick="alert('Próximamente en App Store'); return false;">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
@@ -218,34 +218,24 @@ app.get('/', (req, res) => {
     <h2>Todo lo que necesitas para tu hogar</h2>
     <div class="features-grid">
       <div class="feature-card">
-        <div class="feature-icon">📌</div>
-        <h3>Tableros compartidos</h3>
-        <p>Guarda links, fotos e inspiración. Como Pinterest pero privado para tu hogar.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🍳</div>
-        <h3>Recetario familiar</h3>
-        <p>Guarda tus recetas favoritas. Escanea fotos de recetas y la IA las transcribe.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">📅</div>
-        <h3>Menú semanal</h3>
-        <p>Planifica las comidas de la semana. Genera listas de compras automáticas.</p>
-      </div>
-      <div class="feature-card">
         <div class="feature-icon">💰</div>
         <h3>Gastos compartidos</h3>
-        <p>División proporcional por ingresos. Escanea tickets con IA. Balance mensual.</p>
+        <p>División proporcional por ingresos. Escanea tickets. Balance mensual.</p>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">🎁</div>
-        <h3>Listas de deseos</h3>
-        <p>Compras pendientes, ideas de regalos y lista del super. Todo sincronizado.</p>
+        <div class="feature-icon">🔮</div>
+        <h3>Gastos fijos automáticos</h3>
+        <p>Detecta los servicios que pagás todos los meses y te sugiere cargarlos.</p>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">📆</div>
-        <h3>Calendario compartido</h3>
-        <p>Eventos, cumpleaños y recordatorios. Nunca olvides una fecha importante.</p>
+        <div class="feature-icon">📊</div>
+        <h3>Presupuestos y cuotas</h3>
+        <p>Límites por categoría, tendencias y compras en cuotas.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✨</div>
+        <h3>Asistente privado</h3>
+        <p>Un asistente con IA que corre en tu teléfono.</p>
       </div>
     </div>
   </section>
@@ -456,7 +446,7 @@ app.get('/api', (req, res) => {
   res.json({
     name: 'Household Hub API',
     version: '1.0.0',
-    modules: ['boards', 'recipes', 'menus', 'expenses', 'wishlist', 'calendar', 'tasks', 'activity', 'preferences', 'chat']
+    modules: ['expenses', 'activity', 'preferences', 'assistant', 'recipes']
   });
 });
 
@@ -464,16 +454,11 @@ app.get('/api', (req, res) => {
 app.use('/auth', require('./routes/auth'));
 app.use('/api/households', require('./routes/households'));
 app.use('/api/upload', require('./routes/upload'));
-app.use('/api/boards', require('./routes/boards'));
-app.use('/api/recipes', require('./routes/recipes'));
-app.use('/api/menus', require('./routes/menus'));
-app.use('/api/wishlists', require('./routes/wishlists'));
 app.use('/api/expenses', require('./routes/expenses'));
-app.use('/api/calendar', require('./routes/calendar'));
-app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api/activity', require('./routes/activity'));
 app.use('/api/users/preferences', require('./routes/preferences'));
-app.use('/api/chat', require('./routes/chat'));
+app.use('/api/assistant', require('./routes/assistant'));
+app.use('/api/recipes', require('./routes/recipes'));
 
 // Error handling middleware
 app.use((err, req, res, next) => {

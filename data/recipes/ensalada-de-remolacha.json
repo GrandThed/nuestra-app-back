@@ -1,0 +1,29 @@
+{
+  "$schema": "../schema/recipe.schema.json",
+  "slug": "ensalada-de-remolacha",
+  "title": "Ensalada de remolacha y huevo",
+  "summary": "Remolacha hervida con huevo duro y cebolla, una ensalada clásica de la mesa argentina.",
+  "country": "AR",
+  "cuisine": "argentina",
+  "mealTypes": ["acompanamiento", "entrada"],
+  "servings": 4,
+  "prepMinutes": 10,
+  "cookMinutes": 45,
+  "difficulty": 1,
+  "costLevel": 1,
+  "dietTags": ["vegetariana", "sin_tacc", "sin_lactosa"],
+  "ingredients": [
+    { "ingredient": "remolacha", "quantity": 4, "unit": "unidad" },
+    { "ingredient": "huevo", "quantity": 2, "unit": "unidad", "preparation": "duros" },
+    { "ingredient": "cebolla", "quantity": 0.5, "unit": "unidad", "preparation": "picada fina", "optional": true },
+    { "ingredient": "aceite", "quantity": 2, "unit": "cda" },
+    { "ingredient": "sal", "quantity": null, "unit": "a_gusto" }
+  ],
+  "steps": [
+    { "text": "Hervir las remolachas con cáscara hasta que estén tiernas al pincharlas.", "timerMinutes": 45 },
+    "Pelarlas en frío y cortarlas en cubos.",
+    "Mezclar con el huevo duro picado, la cebolla, aceite y sal."
+  ],
+  "license": "own",
+  "status": "draft"
+}

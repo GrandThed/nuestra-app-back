@@ -4,7 +4,7 @@
   "description": "Backend API for nuestra_app - Household Hub",
   "main": "src/index.js",
   "scripts": {
-    "start": "prisma generate && prisma db push && node src/index.js",
+    "start": "prisma generate && node scripts/migrate-gastos-focus.js && prisma db push && node scripts/import-recipes.js && node src/index.js",
     "build": "echo 'Build complete'",
     "dev": "nodemon src/index.js",
     "db:generate": "prisma generate",
@@ -19,6 +19,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "ajv": "^8.20.0",
     "@aws-sdk/client-s3": "^3.470.0",
     "@aws-sdk/s3-request-presigner": "^3.470.0",
     "@prisma/client": "^6.2.0",
@@ -36,7 +37,6 @@
     "sharp": "^0.33.2"
   },
   "devDependencies": {
-    "ajv": "^8.20.0",
     "nodemon": "^3.0.2",
     "prisma": "^6.2.0"
   }

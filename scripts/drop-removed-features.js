@@ -9,17 +9,18 @@
  *   2. deletes activity-feed entries about the removed features.
  * It reads the old tables with raw SQL, so run it BEFORE dropping them.
  *
- * Usage (against the target DATABASE_URL and bucket env vars):
+ * On Railway this runs automatically on the first deploy of this version,
+ * through scripts/migrate-gastos-focus.js (see the start script).
+ *
+ * By hand, with the target DATABASE_URL and bucket env vars:
  *   node scripts/drop-removed-features.js            # dry run: only counts
  *   node scripts/drop-removed-features.js --apply    # deletes files + activity rows
- * Then drop the tables once (irreversible, take a database backup first):
+ * then drop the tables once (irreversible, take a database backup first):
  *   npx prisma db push --accept-data-loss
  */
 require('dotenv').config();
 const prisma = require('../src/lib/prisma');
 const { deleteFile, deleteFileByUrl } = require('../src/services/storage');
-
-const APPLY = process.argv.includes('--apply');
 
 const REMOVED_ENTITY_TYPES = [
   'board', 'board_item', 'recipe', 'menu', 'menu_item',
@@ -44,7 +45,11 @@ const removeStoredFile = async (value) => {
   }
 };
 
-const main = async () => {
+/**
+ * Count (and with `apply`, delete) the storage files and activity entries of
+ * the removed features. Returns { files, failed, activity }.
+ */
+const cleanupRemovedFeatures = async ({ apply }) => {
   const files = new Set();
 
   const boardItems = await readTable(
@@ -73,9 +78,8 @@ const main = async () => {
   console.log(`Files to delete from storage: ${files.size}`);
   console.log(`Activity entries to delete:  ${activityCount}`);
 
-  if (!APPLY) {
-    console.log('\nDry run. Re-run with --apply to delete them.');
-    return;
+  if (!apply) {
+    return { files: files.size, failed: 0, activity: activityCount };
   }
 
   let failed = 0;
@@ -92,13 +96,22 @@ const main = async () => {
     where: { entityType: { in: REMOVED_ENTITY_TYPES } }
   });
 
-  console.log(`\nDeleted ${files.size - failed} files (${failed} failed) and ${count} activity entries.`);
-  console.log('Next: back up the database, then run `npx prisma db push --accept-data-loss`.');
+  console.log(`Deleted ${files.size - failed} files (${failed} failed) and ${count} activity entries.`);
+  return { files: files.size, failed, activity: count };
 };
 
-main()
-  .catch((err) => {
-    console.error(err);
-    process.exitCode = 1;
-  })
-  .finally(() => prisma.$disconnect());
+if (require.main === module) {
+  const apply = process.argv.includes('--apply');
+  cleanupRemovedFeatures({ apply })
+    .then(() => {
+      if (!apply) console.log('\nDry run. Re-run with --apply to delete them.');
+      else console.log('Next: back up the database, then run `npx prisma db push --accept-data-loss`.');
+    })
+    .catch((err) => {
+      console.error(err);
+      process.exitCode = 1;
+    })
+    .finally(() => prisma.$disconnect());
+}
+
+module.exports = { cleanupRemovedFeatures };

@@ -287,7 +287,8 @@ router.put('/entry', async (req, res) => {
       ]);
       const check = checkPick({ recipe, prefs, ingredientsById: byId, ratings });
       if (!check.ok && !force) {
-        return res.status(409).json({ success: false, error: 'This recipe breaks a household rule', reasons: check.reasons });
+        // The reasons also go in `error` so clients that only read the message get them
+        return res.status(409).json({ success: false, error: `No va: ${check.reasons.join('; ')}`, reasons: check.reasons });
       }
       warnings = check.reasons;
       data.recipeId = recipe.id;

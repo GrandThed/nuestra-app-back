@@ -317,6 +317,8 @@ router.get('/:slug', async (req, res) => {
         attribution: recipe.attribution,
         source: recipe.source,
         reviewed: recipe.status === 'reviewed',
+        householdRecipe: !!recipe.householdId,
+        origin: recipe.origin,
         warnings: verdict.reasons
       }
     });

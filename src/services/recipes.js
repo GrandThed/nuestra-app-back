@@ -57,9 +57,14 @@ const normalizeText = (text) => String(text || '')
   .replace(/\s+/g, ' ')
   .trim();
 
-/** Crude Spanish singular so "papas" matches "papa" and "tomates" "tomate". */
+/**
+ * Spanish singular for matching: "-es" only after a consonant (limones ->
+ * limon, nueces -> nuez), plain "-s" after a vowel (dientes -> diente,
+ * papas -> papa, tomates -> tomate).
+ */
 const singular = (word) => {
-  if (word.length > 4 && word.endsWith('es') && !word.endsWith('ces')) return word.slice(0, -2);
+  if (word.length > 4 && word.endsWith('ces')) return `${word.slice(0, -3)}z`;
+  if (word.length > 4 && /[lrndjys]es$/.test(word)) return word.slice(0, -2);
   if (word.length > 3 && word.endsWith('s')) return word.slice(0, -1);
   return word;
 };
@@ -173,9 +178,11 @@ const findIngredient = (text, ingredients) => {
   const exact = ingredients.find(i => i.id === wanted.replace(/ /g, '_') ||
     [i.name, ...(i.aliases || [])].some(n => normalizeText(n) === wanted));
   if (exact) return exact;
-  const one = singular(wanted);
+  // Plurals on every word: "cebollas moradas" -> "cebolla morada"
+  const singularWords = (t) => t.split(' ').map(singular).join(' ');
+  const one = singularWords(wanted);
   return ingredients.find(i =>
-    [i.name, ...(i.aliases || [])].some(n => singular(normalizeText(n)) === one)) || null;
+    [i.name, ...(i.aliases || [])].some(n => singularWords(normalizeText(n)) === one)) || null;
 };
 
 // ---------- Scaling ----------

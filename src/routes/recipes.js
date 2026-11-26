@@ -23,6 +23,7 @@ const {
   parsePreference,
   scoreRecipe
 } = require('../services/recipes');
+const { buildHouseholdRecipe } = require('../services/householdRecipes');
 
 router.use(authenticate);
 
@@ -50,9 +51,12 @@ const describePreference = (p, byId) => ({
   category: p.category,
   allergen: p.allergen,
   dietTag: p.dietTag,
+  member: p.member ? { id: p.member.id, name: p.member.name } : null,
   note: p.note,
   createdAt: p.createdAt
 });
+
+const memberInclude = { member: { select: { id: true, name: true } } };
 
 /** Household guard shared by every route. */
 const householdFrom = (req, res) => {
@@ -77,7 +81,7 @@ router.get('/preferences', async (req, res) => {
     if (!householdId) return;
     const [{ byId }, prefs] = await Promise.all([
       loadIngredients(),
-      prisma.foodPreference.findMany({ where: { householdId }, orderBy: { createdAt: 'asc' } })
+      prisma.foodPreference.findMany({ where: { householdId }, orderBy: { createdAt: 'asc' }, include: memberInclude })
     ]);
     return success(res, { preferences: prefs.map(p => describePreference(p, byId)) });
   } catch (err) {
@@ -98,21 +102,31 @@ router.post('/preferences', async (req, res) => {
     const parsed = parsePreference(req.body, list);
     if (parsed.error) return error(res, parsed.error);
 
-    // Same target again: update its kind instead of duplicating
+    // Optional: who it is about ("Beto es celíaco"). Still applies to everyone.
+    const memberUserId = req.body.memberUserId || null;
+    if (memberUserId) {
+      const member = await prisma.householdMember.findFirst({ where: { householdId, userId: memberUserId } });
+      if (!member) return error(res, 'memberUserId is not a member of this household');
+    }
+
+    // Same target (and person) again: update instead of duplicating
     const target = {
       ingredientId: parsed.value.ingredientId ?? null,
       category: parsed.value.category ?? null,
       allergen: parsed.value.allergen ?? null,
-      dietTag: parsed.value.dietTag ?? null
+      dietTag: parsed.value.dietTag ?? null,
+      memberUserId
     };
     const existing = await prisma.foodPreference.findFirst({ where: { householdId, ...target } });
     const pref = existing
       ? await prisma.foodPreference.update({
           where: { id: existing.id },
-          data: { kind: parsed.value.kind, note: parsed.value.note }
+          data: { kind: parsed.value.kind, note: parsed.value.note },
+          include: memberInclude
         })
       : await prisma.foodPreference.create({
-          data: { householdId, createdById: req.user.id, ...parsed.value }
+          data: { householdId, createdById: req.user.id, ...parsed.value, memberUserId },
+          include: memberInclude
         });
 
     return created(res, { preference: describePreference(pref, byId) });
@@ -170,7 +184,7 @@ router.get('/search', async (req, res) => {
     }
 
     const tokens = searchTokens(q);
-    const include = { ingredients: { select: { ingredientId: true, optional: true }, orderBy: { position: 'asc' } } };
+    const include = { ingredients: { select: { ingredientId: true, name: true, optional: true }, orderBy: { position: 'asc' } } };
     const find = (tokenMode) => prisma.recipe.findMany({
       where: {
         AND: [
@@ -216,10 +230,11 @@ router.get('/search', async (req, res) => {
         mainIngredients: r.ingredients
           .filter(l => !l.optional && !PANTRY.has(l.ingredientId))
           .slice(0, 5)
-          .map(l => byId.get(l.ingredientId)?.name ?? l.ingredientId),
+          .map(l => byId.get(l.ingredientId)?.name ?? l.name ?? l.ingredientId),
         omit: verdict.omit,
         liked: verdict.liked,
-        reviewed: r.status === 'reviewed'
+        reviewed: r.status === 'reviewed',
+        householdRecipe: !!r.householdId
       })),
       total: ranked.length,
       excluded
@@ -267,7 +282,7 @@ router.get('/:slug', async (req, res) => {
       if (!line.optional) for (const a of ing?.allergens ?? []) allergens.add(a);
       const quantity = scaleQuantity(line.quantity, line.unit, factor);
       return {
-        ingredient: { id: line.ingredientId, name: ing?.name ?? line.ingredientId },
+        ingredient: { id: line.ingredientId, name: ing?.name ?? line.name ?? line.ingredientId },
         group: line.group,
         quantity,
         unit: line.unit,
@@ -305,6 +320,55 @@ router.get('/:slug', async (req, res) => {
         warnings: verdict.reasons
       }
     });
+  } catch (err) {
+    return serverError(res, err);
+  }
+});
+
+// ==================== HOUSEHOLD RECIPES ====================
+
+/**
+ * POST /api/recipes
+ * Add a household recipe (typed in a form, or read from a photo by the
+ * on-device model and reviewed by the user). Loose input is accepted:
+ * quantities as text ("1/2"), free unit words ("gramos"), ingredient names
+ * as written. Names found in the catalog are linked (so preferences apply);
+ * the rest are kept as text and listed in `unmatched`.
+ * { householdId, title, summary?, servings?, prepMinutes?, cookMinutes?, mealTypes?, country?,
+ *   ingredients: [{ name, quantity?, unit?, preparation?, optional?, group? }], steps: [string], origin? }
+ */
+router.post('/', async (req, res) => {
+  try {
+    const householdId = householdFrom(req, res);
+    if (!householdId) return;
+    const { list } = await loadIngredients();
+    const built = buildHouseholdRecipe(req.body, list, { householdId, userId: req.user.id });
+    if (built.errors) return error(res, built.errors.join('; '));
+
+    const recipe = await prisma.$transaction(async (tx) => {
+      const saved = await tx.recipe.create({ data: built.recipe });
+      await tx.recipeIngredient.createMany({ data: built.lines.map(l => ({ ...l, recipeId: saved.id })) });
+      await tx.recipeStep.createMany({ data: built.steps.map(s => ({ ...s, recipeId: saved.id })) });
+      return saved;
+    });
+    return created(res, {
+      recipe: { slug: recipe.slug, title: recipe.title, dietTags: recipe.dietTags, origin: recipe.origin },
+      unmatched: built.unmatched
+    });
+  } catch (err) {
+    return serverError(res, err);
+  }
+});
+
+/** DELETE /api/recipes/:slug: only a household's own recipes */
+router.delete('/:slug', async (req, res) => {
+  try {
+    const recipe = await prisma.recipe.findUnique({ where: { slug: req.params.slug } });
+    if (!recipe || !recipe.householdId || !isMember(req.user, recipe.householdId)) {
+      return notFound(res, 'Recipe not found');
+    }
+    await prisma.recipe.delete({ where: { id: recipe.id } });
+    return noContent(res);
   } catch (err) {
     return serverError(res, err);
   }

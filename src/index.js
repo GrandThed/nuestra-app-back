@@ -446,7 +446,7 @@ app.get('/api', (req, res) => {
   res.json({
     name: 'Household Hub API',
     version: '1.0.0',
-    modules: ['expenses', 'activity', 'preferences', 'assistant', 'recipes']
+    modules: ['expenses', 'activity', 'preferences', 'assistant', 'recipes', 'menus']
   });
 });
 
@@ -459,6 +459,7 @@ app.use('/api/activity', require('./routes/activity'));
 app.use('/api/users/preferences', require('./routes/preferences'));
 app.use('/api/assistant', require('./routes/assistant'));
 app.use('/api/recipes', require('./routes/recipes'));
+app.use('/api/menus', require('./routes/menus'));
 
 // Error handling middleware
 app.use((err, req, res, next) => {

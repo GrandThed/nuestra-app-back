@@ -96,7 +96,8 @@
 
   { "id": "arroz", "name": "arroz", "aliases": ["arroz largo fino"], "category": "cereal" },
   { "id": "spaghetti", "name": "spaghetti", "aliases": ["espaguetis", "fideos largos", "tallarines"], "category": "cereal", "allergens": ["gluten"] },
-  { "id": "harina_de_trigo", "name": "harina de trigo", "aliases": ["harina 000", "harina 0000"], "category": "cereal", "allergens": ["gluten"] },
+  { "id": "harina_de_trigo", "name": "harina de trigo", "aliases": ["harina", "harina 000", "harina 0000"], "category": "cereal", "allergens": ["gluten"] },
+  { "id": "harina_leudante", "name": "harina leudante", "aliases": ["harina autoleudante", "harina con polvo de hornear"], "category": "cereal", "allergens": ["gluten"] },
   { "id": "pan_rallado", "name": "pan rallado", "aliases": ["pan molido"], "category": "cereal", "allergens": ["gluten"] },
   { "id": "tapa_empanada", "name": "tapas de empanada", "aliases": ["discos de empanada", "masa de empanada"], "category": "cereal", "allergens": ["gluten"], "gramsPerUnit": 40 },
 

@@ -33,8 +33,14 @@ router.post('/google', async (req, res) => {
       picture = googleResponse.data.picture;
       googleId = googleResponse.data.sub;
 
-      // Check if Google client ID matches (security check)
-      if (googleResponse.data.aud !== process.env.GOOGLE_CLIENT_ID) {
+      // Check the token was issued for one of our clients (security check).
+      // iOS ID tokens carry the iOS client ID as aud, web/Android the web one.
+      const allowedClientIds = [
+        process.env.GOOGLE_CLIENT_ID,
+        process.env.GOOGLE_IOS_CLIENT_ID ||
+          '257947572060-8jl0pn877ecrbus828gd4t1ot4ktva16.apps.googleusercontent.com',
+      ].filter(Boolean);
+      if (!allowedClientIds.includes(googleResponse.data.aud)) {
         return unauthorized(res, 'Invalid Google client');
       }
     } else {

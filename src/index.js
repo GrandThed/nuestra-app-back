@@ -5,6 +5,10 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 
 const app = express();
+
+// Railway puts one proxy in front of the app: read the client IP from
+// X-Forwarded-For so the rate limit counts each user, not the proxy.
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 
 // Security middleware
